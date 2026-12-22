@@ -1,23 +1,16 @@
 import type * as d3 from "d3";
 import type { Theme } from "@mui/material/styles";
-import { YEARLY_TREND_CHART } from "../../../const/Charts";
+import { FIRE_MARKER, YEAR_COLUMNS_CHART } from "../../../const/DashboardLayout";
 import { LARGE_FIRE_MIN_HA } from "../../../const/Wildfire";
-import {
-  describeFireDamage,
-  formatFireMonth,
-  type FireEvent,
-} from "../../../utils/wildfire/unionFires";
+import type { FireEvent } from "../../../utils/wildfire/unionFires";
 
 type DrawFireMarkersParams = {
   root: d3.Selection<SVGGElement, unknown, null, undefined>;
   x: d3.ScaleBand<number>;
   innerHeight: number;
-  events: FireEvent[];
+  bySeason: Map<number, FireEvent[]>;
   theme: Theme;
-  tooltip: d3.Selection<HTMLDivElement, unknown, HTMLElement, unknown>;
 };
-
-const { FIRE_MARKER } = YEARLY_TREND_CHART;
 
 /** 축 범위 안 시즌별로 산불을 묶는다 */
 export const groupBySeason = (events: FireEvent[], years: number[]): Map<number, FireEvent[]> => {
@@ -36,30 +29,26 @@ export const markerRadius = (damageHa: number): number => {
   return Math.min(FIRE_MARKER.RADIUS_MAX, FIRE_MARKER.RADIUS_MIN + decades * FIRE_MARKER.RADIUS_PER_DECADE);
 };
 
-const tooltipHtml = (events: FireEvent[]) =>
-  events
-    .map((event) => `<strong>${formatFireMonth(event.startDate)} ${event.label}</strong><br/>${describeFireDamage(event)}`)
-    .join("<br/>");
-
 /**
  * 불난 뒤 첫 시즌 막대의 왼쪽 경계에 세로 점선과 머리 점을 그린다.
  * "이 선 오른쪽부터가 산불 이후"로 읽히게 막대 가운데가 아닌 경계에 둔다.
+ * 어떤 산불인지는 그래프 아래 목록이 글로 알려 주므로 막대 누르기를 가로막지 않는다.
  */
-const drawFireMarkers = ({ root, x, innerHeight, events, theme, tooltip }: DrawFireMarkersParams) => {
-  const bySeason = groupBySeason(events, x.domain());
+const drawFireMarkers = ({ root, x, innerHeight, bySeason, theme }: DrawFireMarkersParams) => {
   if (bySeason.size === 0) return;
 
   const gap = (x.step() - x.bandwidth()) / 2;
   const markers = [...bySeason.entries()].map(([year, seasonEvents]) => ({
     cx: (x(year) ?? 0) - gap,
-    events: seasonEvents,
     radius: markerRadius(Math.max(...seasonEvents.map((event) => event.totalHa))),
   }));
-  const headY = -FIRE_MARKER.TOP_SPACE / 2;
+  /** 막대 위 값 글자보다 높은 자리 */
+  const headY = -YEAR_COLUMNS_CHART.MARGIN.top;
 
   const group = root
     .append("g")
     .attr("class", "fire-markers")
+    .attr("pointer-events", "none")
     .selectAll("g")
     .data(markers)
     .join("g")
@@ -78,23 +67,6 @@ const drawFireMarkers = ({ root, x, innerHeight, events, theme, tooltip }: DrawF
     .attr("cy", headY)
     .attr("r", (marker) => marker.radius)
     .attr("fill", theme.palette.chart.fire);
-
-  group
-    .append("rect")
-    .attr("x", -FIRE_MARKER.HIT_WIDTH / 2)
-    .attr("y", headY - FIRE_MARKER.RADIUS_MAX)
-    .attr("width", FIRE_MARKER.HIT_WIDTH)
-    .attr("height", innerHeight - headY + FIRE_MARKER.RADIUS_MAX)
-    .attr("fill", "transparent")
-    .style("cursor", "default")
-    .on("mousemove", (event: MouseEvent, marker) => {
-      tooltip
-        .style("opacity", "1")
-        .style("left", `${event.pageX + 12}px`)
-        .style("top", `${event.pageY - 12}px`)
-        .html(tooltipHtml(marker.events));
-    })
-    .on("mouseleave", () => tooltip.style("opacity", "0"));
 };
 
 export default drawFireMarkers;

@@ -1,11 +1,17 @@
 import type { YearlyChartEntry } from "../hooks/useSeasonOffData";
-import { KILOGRAMS_PER_TON, WON_PER_EOK } from "../const/Units";
+import { KILOGRAMS_PER_TON, KRW_TEN_THOUSAND_UNIT, WON_PER_EOK } from "../const/Units";
 import formatWon from "./formatWon";
 
 /** 퍼센트 환산 */
 const PERCENT = 100;
 
 export type SeasonMetric = "quantity" | "price";
+
+/** 연도별 그래프에서 고르는 값 */
+export const SEASON_METRIC_OPTIONS: { value: SeasonMetric; label: string }[] = [
+  { value: "quantity", label: "거래량" },
+  { value: "price", label: "평균 단가" },
+];
 
 /** 한 시즌의 거래량·금액·평균 단가 */
 export type SeasonStat = {
@@ -35,14 +41,23 @@ export const toSeasonStats = (entries: YearlyChartEntry[]): SeasonStat[] =>
       avgPriceWon: totalAmountWon / totalQuantityKg,
     }));
 
-export const formatTon = (kg: number): string =>
-  `${(kg / KILOGRAMS_PER_TON).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}톤`;
+const oneDecimal = (value: number): string =>
+  value.toLocaleString("ko-KR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+/** 1톤이 안 되면 "0.1톤" 대신 kg 으로 쓴다. 1kg 도 안 되는 거래는 0 으로 보이지 않게 소수까지 남긴다 */
+export const formatWeight = (kg: number): string => {
+  if (kg >= KILOGRAMS_PER_TON) return `${oneDecimal(kg / KILOGRAMS_PER_TON)}톤`;
+  return kg > 0 && kg < 1 ? `${oneDecimal(kg)}kg` : `${Math.round(kg)}kg`;
+};
+
+/** 1억원이 안 되면 만원 단위로 쓴다 */
 export const formatEok = (won: number): string =>
-  `${(won / WON_PER_EOK).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}억원`;
+  won >= WON_PER_EOK
+    ? `${oneDecimal(won / WON_PER_EOK)}억원`
+    : `${Math.round(won / KRW_TEN_THOUSAND_UNIT).toLocaleString("ko-KR")}만원`;
 
 export const formatMetric = (stat: SeasonStat, metric: SeasonMetric): string =>
-  metric === "quantity" ? formatTon(stat.quantityKg) : `${formatWon(stat.avgPriceWon)}원`;
+  metric === "quantity" ? formatWeight(stat.quantityKg) : `${formatWon(stat.avgPriceWon)}원`;
 
 /** 그 시즌이 전체 기록에서 몇 번째인지 말로 풀어 준다. 비교할 해가 없으면 null */
 export const describeRank = (

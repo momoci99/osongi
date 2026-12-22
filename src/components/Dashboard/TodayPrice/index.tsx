@@ -4,7 +4,7 @@ import { DASHBOARD_LAYOUT } from "../../../const/DashboardLayout";
 import type { PriceContextManifest } from "../../../types/priceContext";
 import type { DashboardScope } from "../../../utils/dashboardScope";
 import { buildGradeInsights } from "../../../utils/priceContext/priceInsight";
-import FactList from "../FactList";
+import FactList from "../../common/FactList";
 import GradeDetail from "./GradeDetail";
 import gradeLabel from "./gradeLabel";
 import GradeList from "./GradeList";

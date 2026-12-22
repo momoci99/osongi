@@ -1,4 +1,4 @@
-import { Container, Skeleton, Typography } from "@mui/material";
+import { Box, Skeleton, Typography } from "@mui/material";
 import { Navigate, useParams } from "react-router";
 import useRegionManifest from "../hooks/useRegionManifest";
 import useUnionFires from "../hooks/useUnionFires";
@@ -14,12 +14,17 @@ import {
 } from "../const/Regions";
 import { toScopeMetaFacts } from "../utils/regionNarrative";
 import isInSeason from "../utils/isInSeason";
-import ScopeHeader from "../components/Region/ScopeHeader";
-import ScopeHero from "../components/Region/ScopeHero";
-import ScopeStatSummary from "../components/Region/ScopeStatSummary";
+import koreanDate from "../utils/koreanDate";
+import { scopeFacts, summarizeScope } from "../utils/scopeSummary";
+import FactList from "../components/common/FactList";
+import PageFrame from "../components/common/PageFrame";
+import RegionTabs from "../components/Region/RegionTabs";
 import ScopeGradeTable from "../components/Region/ScopeGradeTable";
-import ScopeYearlyChart from "../components/Region/ScopeYearlyChart";
+import ScopeHeadline from "../components/Region/ScopeHeadline";
+import ScopeNarrative from "../components/Region/ScopeNarrative";
 import ScopeRankList from "../components/Region/ScopeRankList";
+import ScopeYearlyChart from "../components/Region/ScopeYearlyChart";
+import { columnSx, twoColumnSx } from "../components/Region/twoColumnSx";
 import type {
   RegionManifest,
   ScopeLinkItem,
@@ -49,21 +54,6 @@ const buildLinkItems = (
     .sort((a, b) => (b.totalQuantityKg ?? 0) - (a.totalQuantityKg ?? 0));
 };
 
-/**
- * 단가 비교 기준.
- * 조합 페이지는 지금 보는 조합, 지역 페이지는 그 지역 평균이다.
- * 기준이 없으면 조합이 열 개 넘게 늘어서도 어디가 비싼지 숫자를 일일이 대봐야 한다.
- */
-const compareBaseline = (stats: ScopeStats): number | null | undefined =>
-  stats.season?.avgPricePerKg;
-
-/** 비교 기준 단가가 없으면 차이를 그리지 않으므로 캡션에서도 뺀다 */
-const rankCaption = (stats: ScopeStats, isUnion: boolean): string => {
-  const base = `${stats.latestSeasonYear} 시즌 물량순`;
-  if (compareBaseline(stats) == null) return base;
-  return `${base} · ${isUnion ? stats.name : "지역 평균"} 대비 단가 차이`;
-};
-
 type ScopeBodyProps = {
   stats: ScopeStats;
   manifest: RegionManifest;
@@ -72,83 +62,55 @@ type ScopeBodyProps = {
 
 const ScopeBody = ({ stats, manifest, union }: ScopeBodyProps) => {
   const isUnion = union !== undefined;
-  const linkItems = buildLinkItems(manifest, stats.region, union);
-  const latestDaily = stats.latestDaily;
+  const { region, name, season, latestSeasonYear } = stats;
   const fireFile = useUnionFires();
+  const regionUnions = manifest.regions[region]?.unions ?? [];
   /** 조합 페이지는 그 조합, 지역 페이지는 소속 조합 전체의 산불 */
-  const scopeUnions = isUnion ? [union] : (manifest.regions[stats.region]?.unions ?? []);
-  const fires = fireFile ? groupFireEvents(fireFile.unions, scopeUnions) : undefined;
-
-  /** 시즌 중에는 오늘 시세를 맨 위로, 지난 연도 추이는 맨 아래로 */
-  const inSeason = isInSeason(manifest.latestDate);
-  const seasonTable = (
-    <ScopeGradeTable
-      grades={stats.grades}
-      caption={`${stats.latestSeasonYear} 시즌 등급별 시세`}
-      emptyMessage={`${stats.latestSeasonYear} 시즌 등급별 집계가 아직 없습니다.`}
-    />
-  );
-  const dailyTable = latestDaily && latestDaily.grades.length > 0 && (
-    <ScopeGradeTable
-      grades={latestDaily.grades}
-      caption={`최신 공판일 시세 (${latestDaily.date})`}
-      emptyMessage="최신 공판일 거래가 없습니다."
-    />
-  );
-  const yearlyChart = stats.yearly.length > 0 && (
-    <ScopeYearlyChart
-      yearly={stats.yearly}
-      ongoingYear={inSeason ? stats.latestSeasonYear : undefined}
-      scopeName={stats.name}
-      fires={fires}
-    />
-  );
-  const rankList = (
-    <ScopeRankList
-      title={
-        isUnion
-          ? `${stats.region}의 다른 조합 시세`
-          : `${stats.region} 조합별 시세`
-      }
-      caption={rankCaption(stats, isUnion)}
-      items={linkItems}
-      emptyMessage="연결된 조합 페이지가 없습니다."
-      compareToPricePerKg={compareBaseline(stats)}
-    />
-  );
+  const fires = fireFile ? groupFireEvents(fireFile.unions, isUnion ? [union] : regionUnions) : undefined;
+  const { year, priceWon, change } = summarizeScope(stats);
 
   return (
     <>
-      <ScopeHero
-        stats={
-          <ScopeStatSummary
-            stats={stats}
-            unionCount={
-              isUnion
-                ? undefined
-                : (manifest.regions[stats.region]?.unions.length ?? 0)
-            }
+      <RegionTabs
+        region={region}
+        isUnionPage={isUnion}
+        note={`${koreanDate(manifest.latestDate)} 공판까지`}
+      />
+      <Box sx={twoColumnSx}>
+        <Box sx={columnSx}>
+          <Box>
+            <ScopeHeadline
+              title={`${name} 송이 시세`}
+              caption={`${year} 시즌 1kg 평균`}
+              priceWon={priceWon}
+              change={change}
+            />
+            <Box sx={{ mt: 3 }}>
+              <FactList facts={scopeFacts(stats, isUnion ? undefined : regionUnions.length)} />
+              <ScopeNarrative stats={stats} />
+            </Box>
+          </Box>
+          <ScopeGradeTable
+            seasonYear={latestSeasonYear}
+            grades={stats.grades}
+            latestDaily={stats.latestDaily}
           />
-        }
-      >
-        <ScopeHeader stats={stats} latestDate={manifest.latestDate} />
-      </ScopeHero>
-
-      {inSeason ? (
-        <>
-          {dailyTable}
-          {seasonTable}
-          {rankList}
-          {yearlyChart}
-        </>
-      ) : (
-        <>
-          {seasonTable}
-          {dailyTable}
-          {yearlyChart}
-          {rankList}
-        </>
-      )}
+        </Box>
+        <Box sx={columnSx}>
+          <ScopeYearlyChart
+            yearly={stats.yearly}
+            ongoingYear={isInSeason(manifest.latestDate) ? latestSeasonYear : undefined}
+            scopeName={name}
+            fires={fires}
+          />
+          <ScopeRankList
+            title={isUnion ? `${region}의 다른 조합` : `${region} 조합별 시세`}
+            items={buildLinkItems(manifest, region, union)}
+            /** 기준이 없으면 조합이 늘어서도 어디가 비싼지 숫자를 일일이 대봐야 한다 */
+            compareTo={season ? { name: isUnion ? name : "평균", priceWon: season.avgPricePerKg } : undefined}
+          />
+        </Box>
+      </Box>
     </>
   );
 };
@@ -188,22 +150,18 @@ const RegionDetail = () => {
 
   if (error) {
     return (
-      <Container maxWidth="lg" sx={{ pt: 3, pb: 4 }}>
-        <Typography variant="body1" color="error">
-          시세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-        </Typography>
-      </Container>
+      <PageFrame>
+        <Typography color="error">시세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</Typography>
+      </PageFrame>
     );
   }
 
   if (!manifest) {
     return (
-      <Container maxWidth="lg" sx={{ pt: 3, pb: 4 }}>
+      <PageFrame>
         <Skeleton variant="text" width={220} height={44} />
-        <Skeleton variant="text" width="80%" />
-        <Skeleton variant="rounded" height={120} sx={{ mt: 2 }} />
-        <Skeleton variant="rounded" height={220} sx={{ mt: 2 }} />
-      </Container>
+        <Skeleton variant="rounded" height={480} sx={{ mt: 3, borderRadius: "12px" }} />
+      </PageFrame>
     );
   }
 
@@ -212,9 +170,10 @@ const RegionDetail = () => {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ pt: 2, pb: 4 }}>
-      <ScopeBody stats={stats} manifest={manifest} union={union} />
-    </Container>
+    <PageFrame ready>
+      {/** 다른 곳으로 옮기면 고른 연도를 잊고 새로 시작한다 */}
+      <ScopeBody key={path} stats={stats} manifest={manifest} union={union} />
+    </PageFrame>
   );
 };
 

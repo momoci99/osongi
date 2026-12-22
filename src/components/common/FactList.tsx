@@ -1,7 +1,13 @@
 import { Box } from "@mui/material";
 import trendColor from "../../utils/trendColor";
 
-export type Fact = { title: string; content: string; suffix?: string; /** 증감 값이면 부호에 맞는 색을 입힌다 */ change?: number };
+export type Fact = {
+  title: string;
+  content: string;
+  suffix?: string;
+  /** 증감 값이면 부호에 맞는 색을 입힌다 */
+  change?: number;
+};
 
 type FactListProps = { facts: Fact[] };
 

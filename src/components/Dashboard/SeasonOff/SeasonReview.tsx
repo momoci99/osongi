@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Box, Typography } from "@mui/material";
 import {
+  SEASON_METRIC_OPTIONS,
   describeRank,
   formatMetric,
   type SeasonMetric,
   type SeasonStat,
 } from "../../../utils/seasonReview";
-import MetricToggle from "./MetricToggle";
-import YearColumnsChart from "./YearColumnsChart";
+import SegmentedToggle from "../../common/SegmentedToggle";
+import YearColumnsChart from "../../common/YearColumnsChart";
 
 type SeasonReviewProps = {
   scopeLabel: string;
@@ -45,7 +46,12 @@ const SeasonReview = ({ scopeLabel, stats, selected, onSelectYear }: SeasonRevie
             {formatMetric(selected, metric)}
           </Typography>
         </Box>
-        <MetricToggle metric={metric} onChange={setMetric} />
+        <SegmentedToggle
+          label="그래프 값 선택"
+          value={metric}
+          options={SEASON_METRIC_OPTIONS}
+          onChange={setMetric}
+        />
       </Box>
       <Typography sx={{ mt: 0.75, mb: { xs: 2, md: 3 } }}>
         {describeRank(stats, selected.year, metric) ?? "비교할 다른 시즌 기록이 없습니다."}

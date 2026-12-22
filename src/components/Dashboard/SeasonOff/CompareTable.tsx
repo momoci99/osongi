@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import formatWon from "../../../utils/formatWon";
-import { formatTon } from "../../../utils/seasonReview";
+import { formatWeight } from "../../../utils/seasonReview";
 
 export type CompareRow = {
   name: string;
@@ -39,7 +39,7 @@ const CompareTable = ({ title, rows }: CompareTableProps) => (
               {name}
             </Box>
             <Box component="td" sx={{ ...cellSx, fontWeight: 600 }}>{formatWon(avgPriceWon)}원</Box>
-            <Box component="td" sx={{ ...cellSx, color: "text.secondary" }}>{formatTon(quantityKg)}</Box>
+            <Box component="td" sx={{ ...cellSx, color: "text.secondary" }}>{formatWeight(quantityKg)}</Box>
           </tr>
         ))}
       </tbody>

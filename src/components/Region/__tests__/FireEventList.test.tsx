@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "../../../theme";
 import FireEventList from "../ScopeYearlyChart/FireEventList";
-import { groupBySeason, markerRadius } from "../ScopeYearlyChart/drawFireMarkers";
+import { groupBySeason, markerRadius } from "../../common/YearColumnsChart/drawFireMarkers";
 import type { FireEvent } from "../../../utils/wildfire/unionFires";
 
 const uljin: FireEvent = {

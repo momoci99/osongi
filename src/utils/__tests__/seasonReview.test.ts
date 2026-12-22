@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { describeRank, formatMetric, quantityChange, toSeasonStats } from "../seasonReview";
+import { describeRank, formatEok, formatMetric, formatWeight, quantityChange, toSeasonStats } from "../seasonReview";
 
 const entry = (year: number, totalQuantityKg: number, avgPriceWon: number) => ({
   year,
@@ -40,7 +40,15 @@ describe("seasonReview", () => {
   });
 
   it("값을 단위와 함께 쓴다", () => {
-    expect(formatMetric(stats[0], "quantity")).toBe("60톤");
+    expect(formatMetric(stats[0], "quantity")).toBe("60.0톤");
     expect(formatMetric(stats[0], "price")).toBe("190,000원");
+  });
+
+  it("작은 거래가 0으로 보이지 않게 단위를 낮춘다", () => {
+    expect(formatWeight(118.4)).toBe("118kg");
+    expect(formatWeight(0.34)).toBe("0.3kg");
+    expect(formatWeight(1_250)).toBe("1.3톤");
+    expect(formatEok(29_800_000)).toBe("2,980만원");
+    expect(formatEok(2_200_000_000)).toBe("22.0억원");
   });
 });

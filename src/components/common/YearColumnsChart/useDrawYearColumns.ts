@@ -4,22 +4,27 @@ import type { Theme } from "@mui/material/styles";
 import {
   CHART_LABEL_OFFSET,
   CHART_LABEL_SIZE,
+  FIRE_MARKER,
   YEAR_COLUMNS_CHART as LAYOUT,
-} from "../../../../const/DashboardLayout";
-import { useContainerWidth } from "../../../../utils/d3/useContainerSize";
-import { edgeAnchor } from "../../../../utils/d3/edgeAnchor";
+} from "../../../const/DashboardLayout";
+import { useContainerWidth } from "../../../utils/d3/useContainerSize";
+import { edgeAnchor } from "../../../utils/d3/edgeAnchor";
 import {
   formatMetric,
   metricValue,
   type SeasonMetric,
   type SeasonStat,
-} from "../../../../utils/seasonReview";
+} from "../../../utils/seasonReview";
+import type { FireEvent } from "../../../utils/wildfire/unionFires";
+import drawFireMarkers, { groupBySeason } from "./drawFireMarkers";
 
 type UseDrawYearColumnsParams = {
   stats: SeasonStat[];
   metric: SeasonMetric;
   selectedYear: number;
   onSelect: (year: number) => void;
+  ongoingYear?: number;
+  fires: FireEvent[];
   height: number;
   theme: Theme;
 };
@@ -30,6 +35,8 @@ const useDrawYearColumns = ({
   metric,
   selectedYear,
   onSelect,
+  ongoingYear,
+  fires,
   height,
   theme,
 }: UseDrawYearColumnsParams) => {
@@ -42,13 +49,16 @@ const useDrawYearColumns = ({
       if (!element || width === 0 || stats.length === 0) return;
 
       const { MARGIN } = LAYOUT;
-      const innerHeight = height - MARGIN.top - MARGIN.bottom;
-      const svg = d3.select(element);
-      svg.selectAll("*").remove();
-      const root = svg.append("g").attr("transform", `translate(0,${MARGIN.top})`);
-
       /** 기록이 없는 해도 빈 자리로 남겨 연속된 추이로 오독되지 않게 한다 */
       const years = d3.range(stats[0].year, stats[stats.length - 1].year + 1);
+      const firesBySeason = groupBySeason(fires, years);
+      /** 산불 표식의 머리 점이 막대 값 글자와 겹치지 않게 위를 더 비운다 */
+      const topSpace = MARGIN.top + (firesBySeason.size > 0 ? FIRE_MARKER.TOP_SPACE : 0);
+      const innerHeight = height - topSpace - MARGIN.bottom;
+      const svg = d3.select(element);
+      svg.selectAll("*").remove();
+      const root = svg.append("g").attr("transform", `translate(0,${topSpace})`);
+
       const x = d3
         .scaleBand<number>()
         .domain(years)
@@ -60,6 +70,8 @@ const useDrawYearColumns = ({
         .range([innerHeight, 0]);
       const isSelected = (year: number) => year === selectedYear;
       const top = (stat: SeasonStat) => y(metricValue(stat, metric));
+      const columnColor = (year: number) =>
+        isSelected(year) ? theme.palette.text.primary : theme.palette.surface.borderStrong;
 
       root
         .append("line")
@@ -84,14 +96,15 @@ const useDrawYearColumns = ({
         .attr("y", top)
         .attr("height", (stat) => innerHeight - top(stat))
         .attr("rx", LAYOUT.BAR_RADIUS)
-        .attr("fill", ({ year }) =>
-          isSelected(year) ? theme.palette.text.primary : theme.palette.surface.borderStrong,
-        );
+        .attr("fill", ({ year }) => columnColor(year))
+        .attr("fill-opacity", ({ year }) => (year === ongoingYear ? LAYOUT.ONGOING_OPACITY : 1))
+        .attr("stroke", ({ year }) => (year === ongoingYear ? columnColor(year) : "none"))
+        .attr("stroke-dasharray", LAYOUT.ONGOING_DASH);
       /** 짧은 막대도 쉽게 누르도록 기둥 전체를 누르는 자리로 쓴다 */
       columns
         .append("rect")
         .attr("width", x.step())
-        .attr("y", -MARGIN.top)
+        .attr("y", -topSpace)
         .attr("height", height)
         .attr("fill", "transparent");
       columns
@@ -122,6 +135,8 @@ const useDrawYearColumns = ({
           .text(formatMetric(peak, metric));
       }
 
+      drawFireMarkers({ root, x, innerHeight, bySeason: firesBySeason, theme });
+
       svg.on("keydown", (event: KeyboardEvent) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
@@ -130,7 +145,7 @@ const useDrawYearColumns = ({
         if (next) onSelect(next.year);
       });
     },
-    [stats, metric, selectedYear, onSelect, height, theme, width],
+    [stats, metric, selectedYear, onSelect, ongoingYear, fires, height, theme, width],
   );
 
   return { containerRef, svgRef };

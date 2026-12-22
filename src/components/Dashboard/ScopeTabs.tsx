@@ -1,8 +1,8 @@
 import { Box, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import type { ReactNode } from "react";
 import { AVAILABLE_REGIONS } from "../../const/Common";
-import { DASHBOARD_LAYOUT } from "../../const/DashboardLayout";
 import { useSettingsStore } from "../../stores/useSettingsStore";
+import scopeTabSx from "../common/scopeTabSx";
 import { TEST_IDS } from "../../test-ids";
 
 /** 토글 버튼은 null 을 "선택 해제"로 쓰므로 전국은 이름을 값으로 둔다 */
@@ -42,26 +42,11 @@ const ScopeTabs = ({ children, note }: ScopeTabsProps) => {
             value={scope}
             disableRipple
             sx={{
-              minHeight: DASHBOARD_LAYOUT.TOUCH_HEIGHT,
-              minWidth: DASHBOARD_LAYOUT.TOUCH_HEIGHT,
+              ...scopeTabSx(scope === (myRegion ?? NATIONAL)),
               p: 0,
-              justifyContent: "flex-start",
               border: 0,
-              fontSize: { xs: "1.25rem", sm: "1.5rem" },
-              fontWeight: 700,
-              letterSpacing: "-0.02em",
-              color: "text.disabled",
-              transition: "color 0.15s",
-              "&:hover": { bgcolor: "transparent", color: "text.secondary" },
-              "&.Mui-selected, &.Mui-selected:hover": {
-                bgcolor: "transparent",
-                color: "text.primary",
-              },
-              "&.Mui-focusVisible": {
-                outline: "2px solid",
-                outlineColor: "text.primary",
-                borderRadius: 1,
-              },
+              "&:hover, &.Mui-selected, &.Mui-selected:hover": { bgcolor: "transparent" },
+              "&.Mui-selected": { color: "text.primary" },
             }}
           >
             {scope}

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, Container, Skeleton } from "@mui/material";
+import { Box, Skeleton } from "@mui/material";
 import { useSettingsStore } from "../stores/useSettingsStore";
 import useDashboardManifests from "../hooks/useDashboardManifests";
 import usePriceContext from "../hooks/usePriceContext";
@@ -7,7 +7,8 @@ import usePageMeta from "../hooks/usePageMeta";
 import { PAGE_META } from "../const/Seo";
 import isInSeason, { daysUntilNextSeason } from "../utils/isInSeason";
 import { resolveDashboardScope, tradedUnionsOf } from "../utils/dashboardScope";
-import { TEST_IDS } from "../test-ids";
+import koreanDate from "../utils/koreanDate";
+import PageFrame from "../components/common/PageFrame";
 import ScopeTabs from "../components/Dashboard/ScopeTabs";
 import UnionSelector from "../components/Dashboard/UnionSelector";
 import TodayPrice from "../components/Dashboard/TodayPrice";
@@ -23,31 +24,16 @@ const visuallyHidden = {
   whiteSpace: "nowrap",
 } as const;
 
-type DashboardFrameProps = {
-  children: ReactNode;
-  /** 데이터가 붙은 뒤에만 준비 완료 표식을 단다 */
-  ready?: boolean;
-};
+type DashboardFrameProps = { children: ReactNode; ready?: boolean };
 
-/** 카드 상자 없이 내비게이션과 이어지는 한 장의 바탕 */
-const DashboardFrame = ({ children, ready = false }: DashboardFrameProps) => (
-  <Box component="main" sx={{ bgcolor: "background.paper", mb: -8, pb: { xs: 7, md: 10 } }}>
-    <Container
-      maxWidth="lg"
-      data-testid={ready ? TEST_IDS.APP_CONTENT : undefined}
-      sx={{ pt: { xs: 1, md: 3 } }}
-    >
-      <Box component="h1" sx={visuallyHidden}>
-        송이버섯 공판 시세
-      </Box>
-      {children}
-    </Container>
-  </Box>
+const DashboardFrame = ({ children, ready }: DashboardFrameProps) => (
+  <PageFrame ready={ready}>
+    <Box component="h1" sx={visuallyHidden}>
+      송이버섯 공판 시세
+    </Box>
+    {children}
+  </PageFrame>
 );
-
-/** "2026-10-30" → "10월 30일" */
-const koreanDate = (date: string): string =>
-  `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일`;
 
 const seasonOffNote = (daysLeft: number): string =>
   daysLeft > 0 ? `다음 시즌(9월 1일)까지 ${daysLeft}일` : "새 시즌 첫 공판을 기다리고 있습니다";

@@ -8,13 +8,13 @@ import formatWon from "../../utils/formatWon";
 import { shortDate } from "../../utils/priceContext/priceInsight";
 import {
   formatEok,
-  formatTon,
+  formatWeight,
   quantityChange,
   toSeasonStats,
   type SeasonStat,
 } from "../../utils/seasonReview";
 import type { SeasonSummary } from "../../types/seasonOff";
-import FactList, { type Fact } from "./FactList";
+import FactList, { type Fact } from "../common/FactList";
 import CompareTable from "./SeasonOff/CompareTable";
 import SeasonReview from "./SeasonOff/SeasonReview";
 
@@ -48,7 +48,7 @@ const seasonFacts = (
 ): Fact[] => {
   const change = quantityChange(stats, selected.year);
   return [
-    { title: "거래량", content: formatTon(selected.quantityKg) },
+    { title: "거래량", content: formatWeight(selected.quantityKg) },
     ...(change === null ? [] : [{ title: "전년 대비 거래량", content: formatChange(change), change }]),
     { title: "총 거래금액", content: formatEok(selected.amountWon) },
     { title: "1kg 평균 단가", content: `${formatWon(selected.avgPriceWon)}원` },

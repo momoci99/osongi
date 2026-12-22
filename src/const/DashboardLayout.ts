@@ -3,6 +3,9 @@ export const DASHBOARD_LAYOUT = {
   COLUMNS: "minmax(0, 5fr) minmax(0, 8fr)",
   /** 손가락으로 누르는 요소의 최소 높이 (px) */
   TOUCH_HEIGHT: 44,
+  /** 회색 홈 선택 버튼의 칸 높이 (px) */
+  TOGGLE_HEIGHT: 38,
+  DENSE_TOGGLE_HEIGHT: 30,
 } as const;
 
 /** 시즌 단가 그래프 */
@@ -34,6 +37,21 @@ export const YEAR_COLUMNS_CHART = {
   BAND_PADDING: 0.28,
   BAR_RADIUS: 3,
   LABEL_GAP: 8,
+  /** 진행 중인 시즌은 옅은 채움과 점선 테두리로 그린다 */
+  ONGOING_OPACITY: 0.3,
+  ONGOING_DASH: "3 2",
+} as const;
+
+/** 대형 산불 표식. 불난 뒤 첫 시즌 막대의 왼쪽 경계에 세로선과 머리 점을 그린다 */
+export const FIRE_MARKER = {
+  /** 머리 점이 들어갈 위쪽 여백 추가분 (px) */
+  TOP_SPACE: 18,
+  /** 머리 점 반지름 — 피해 규모를 로그 눈금으로 (100ha → 최소, 10배마다 한 단계) */
+  RADIUS_MIN: 3,
+  RADIUS_MAX: 7,
+  RADIUS_PER_DECADE: 1.4,
+  LINE_WIDTH: 1.5,
+  DASH: "3,3",
 } as const;
 
 /** 축 글자 크기. rem 이라 큰글씨 모드에서 함께 커진다 */
