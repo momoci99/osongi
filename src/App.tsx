@@ -1,38 +1,25 @@
 import "./App.css";
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { createAppTheme } from "./theme";
 import Dashboard from "./pages/Dashboard";
-import { Routes, Route, Navigate, Outlet, useLocation } from "react-router";
-import AnalysisExplorer from "./pages/AnalysisExplorer";
+import { Routes, Route, Navigate } from "react-router";
 import RegionIndex from "./pages/RegionIndex";
 import RegionDetail from "./pages/RegionDetail";
 import GlobalNavbar from "./components/GlobalNavbar";
-import DataInitializer from "./components/DataInitializer";
-import RegionOnboarding from "./components/RegionOnboarding";
 import ErrorBoundary from "./components/ErrorBoundary";
+import RouteFallback from "./components/common/RouteFallback";
 import AppFooter from "./components/common/AppFooter";
 import { useSettingsStore } from "./stores/useSettingsStore";
 
 /**
- * 전체 데이터셋(IndexedDB)이 준비돼야 하는 라우트 전용 레이아웃.
+ * 전체 데이터셋(IndexedDB)이 필요한 화면은 분석 페이지뿐이다.
+ * 로더까지 함께 분리해, 시세만 보러 온 사용자는 13MB 데이터셋도 분석 코드도 받지 않는다.
  *
- * 지역·조합 페이지는 검색 유입 랜딩이라 첫 화면이 로딩 게이트에 막히면
- * 이탈로 직결된다. 그래서 매니페스트만으로 렌더되는 라우트는 이 게이트 밖에 둔다.
+ * 지역 페이지는 분리하지 않는다. 프리렌더된 본문이 로딩 화면으로 바뀌며 깜빡이기 때문이다.
  */
-const DatasetGatedLayout = () => {
-  const { pathname } = useLocation();
-  /** 분석 페이지는 "내 지역" 설정을 쓰지 않으므로 온보딩으로 화면을 가리지 않는다 */
-  const showOnboarding = !pathname.startsWith("/data-analysis");
-
-  return (
-    <DataInitializer>
-      {showOnboarding ? <RegionOnboarding /> : null}
-      <Outlet />
-    </DataInitializer>
-  );
-};
+const DataAnalysisRoute = lazy(() => import("./pages/DataAnalysisRoute"));
 
 const App = () => {
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -50,11 +37,16 @@ const App = () => {
       <ErrorBoundary>
         <GlobalNavbar />
         <Routes>
-          <Route element={<DatasetGatedLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="dashboard" element={<Navigate to="/" replace />} />
-            <Route path="data-analysis" element={<AnalysisExplorer />} />
-          </Route>
+          <Route index element={<Dashboard />} />
+          <Route path="dashboard" element={<Navigate to="/" replace />} />
+          <Route
+            path="data-analysis"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <DataAnalysisRoute />
+              </Suspense>
+            }
+          />
           <Route path="region" element={<RegionIndex />} />
           <Route path="region/:region" element={<RegionDetail />} />
           <Route path="region/:region/:union" element={<RegionDetail />} />

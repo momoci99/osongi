@@ -26,6 +26,15 @@ test.describe("대시보드", () => {
     await expect(page.getByText("현재 시즌 외 기간입니다")).toHaveCount(0);
   });
 
+  test("전체 데이터셋을 받지 않는다", async ({ page }) => {
+    const requested: string[] = [];
+    page.on("request", (request) => requested.push(request.url()));
+    await page.goto("/?season=on");
+    await waitForDataReady(page);
+    await page.waitForLoadState("networkidle");
+    expect(requested.filter((url) => url.includes("complete-dataset"))).toEqual([]);
+  });
+
   test("지역 셀렉터에 설정된 지역이 표시된다", async ({ page }) => {
     await page.goto("/");
     await waitForDataReady(page);

@@ -5,6 +5,8 @@ import usePageMeta from "../hooks/usePageMeta";
 import { PAGE_META } from "../const/Seo";
 import isInSeason from "../utils/isInSeason";
 import { resolveDashboardScope, tradedUnionsOf } from "../utils/dashboardScope";
+import { TEST_IDS } from "../test-ids";
+import RegionOnboarding from "../components/RegionOnboarding";
 import DashboardHeader from "../components/Dashboard/DashboardHeader";
 import RegionBreakdownTable from "../components/Dashboard/RegionBreakdownTable";
 import DashboardKpiRow from "../components/Dashboard/DashboardKpiRow";
@@ -39,7 +41,12 @@ const Dashboard = () => {
 
   if (!inSeason) {
     return (
-      <Container maxWidth="lg" sx={{ pt: 2, pb: 4 }}>
+      <Container
+        maxWidth="lg"
+        data-testid={TEST_IDS.APP_CONTENT}
+        sx={{ pt: 2, pb: 4 }}
+      >
+        <RegionOnboarding />
         <DashboardHeader
           latestDate={latestDate}
           isRefreshing={isRefreshing}
@@ -60,7 +67,12 @@ const Dashboard = () => {
   });
 
   return (
-    <Container maxWidth="lg" sx={{ pt: 2, pb: 4 }}>
+    <Container
+      maxWidth="lg"
+      data-testid={TEST_IDS.APP_CONTENT}
+      sx={{ pt: 2, pb: 4 }}
+    >
+      <RegionOnboarding />
       <Box sx={{ mb: 3 }}>
         <DashboardHeader
           latestDate={latestDate}

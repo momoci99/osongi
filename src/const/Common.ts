@@ -16,6 +16,13 @@ export const GRADE_OPTIONS = [
   { value: "mixedGrade", label: "혼합품" },
 ] as const;
 
+/** 첫 방문 지역 선택 버튼 (px) */
+export const REGION_ONBOARDING = {
+  DOT_SIZE: 8,
+  /** 손가락으로 누르기 충분한 높이 */
+  TOUCH_HEIGHT: 44,
+} as const;
+
 /** 가로 스크롤 끝 페이드 */
 export const SCROLL_FADE = {
   /** 페이드 폭 (px) */
