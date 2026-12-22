@@ -59,16 +59,14 @@ describe("RegionDetail", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "봉화 송이 시세" })
     ).toBeInTheDocument();
-    /** 값과 단위를 분리해 렌더하므로 숫자만으로 찾는다 */
-    expect(screen.getByText("300,000")).toBeInTheDocument();
-    expect(screen.getByText("820,000")).toBeInTheDocument();
+    expect(screen.getByText("300,000원")).toBeInTheDocument();
+    expect(screen.getByText("820,000원")).toBeInTheDocument();
   });
 
-  it("순위 모집단을 캡션에 밝힌다", async () => {
+  it("순위 모집단을 함께 밝힌다", async () => {
     await renderAt("/region/경북/봉화");
 
-    expect(await screen.findByText("3")).toBeInTheDocument();
-    expect(screen.getByText("2025 시즌 집계 21개 조합 중")).toBeInTheDocument();
+    expect(await screen.findByText("21개 조합 중 3위")).toBeInTheDocument();
   });
 
   it("다른 조합 시세에 현재 조합 대비 차이를 붙인다", async () => {
@@ -76,13 +74,13 @@ describe("RegionDetail", () => {
 
     /** 울진 270,000원은 봉화 300,000원 대비 10% 낮다 */
     expect(
-      await screen.findByRole("navigation", { name: "경북의 다른 조합 시세" })
+      await screen.findByRole("navigation", { name: "경북의 다른 조합" })
     ).toBeInTheDocument();
-    expect(screen.getByText("봉화 대비 단가 차이", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText(/10%/)).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "봉화 대비" })).toBeInTheDocument();
+    expect(screen.getByText("▼ 10.0%")).toBeInTheDocument();
   });
 
-  it("비교 기준 단가가 없으면 캡션에서 대비 문구를 뺀다", async () => {
+  it("비교 기준 단가가 없으면 차이 열을 뺀다", async () => {
     const offSeason = makeRegionManifest();
     offSeason.unions["봉화"] = { ...offSeason.unions["봉화"], season: null };
     vi.stubGlobal(
@@ -92,9 +90,9 @@ describe("RegionDetail", () => {
     await renderAt("/region/경북/봉화");
 
     expect(
-      await screen.findByRole("navigation", { name: "경북의 다른 조합 시세" })
+      await screen.findByRole("navigation", { name: "경북의 다른 조합" })
     ).toBeInTheDocument();
-    expect(screen.queryByText("대비 단가 차이", { exact: false })).not.toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: /대비/ })).not.toBeInTheDocument();
   });
 
   it("조합 페이지 제목·canonical을 조합 기준으로 갱신한다", async () => {
@@ -114,7 +112,7 @@ describe("RegionDetail", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "경북 송이 시세" })
     ).toBeInTheDocument();
-    expect(screen.getByText("곳")).toBeInTheDocument();
+    expect(screen.getByText("2곳")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /울진/ })).toBeInTheDocument();
   });
 
@@ -123,42 +121,24 @@ describe("RegionDetail", () => {
 
     expect(
       await screen.findByRole("img", {
-        name: "봉화 연도별 공판량과 평균 단가 추이 차트",
+        name: /봉화 연도별 거래량 막대 그래프/,
       })
     ).toBeInTheDocument();
   });
 
-  describe("구역 순서", () => {
-    /** 앞 요소가 뒤 요소보다 문서상 먼저 나오는지 */
-    const isBefore = (a: HTMLElement, b: HTMLElement) =>
-      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-
-    const findSections = async () => ({
-      daily: await screen.findByRole("heading", { name: /최신 공판일 시세/ }),
-      season: screen.getByRole("heading", { name: "2025 시즌 등급별 시세" }),
-      chart: screen.getByRole("img", { name: /연도별 공판량과 평균 단가 추이 차트/ }),
-    });
-
+  describe("진행 중인 시즌", () => {
     afterEach(() => {
       vi.doUnmock("../../utils/isInSeason");
     });
 
-    it("시즌 중에는 최신 공판일 시세가 맨 위, 연도별 차트가 맨 아래에 온다", async () => {
-      vi.doMock("../../utils/isInSeason", () => ({ default: () => true }));
+    it.each([
+      [true, /아직 진행 중인 시즌입니다/],
+      [false, /2023년 이후 2번째로/],
+    ])("시즌 중이 %s 이면 연도별 그래프 설명을 맞춘다", async (inSeason, sentence) => {
+      vi.doMock("../../utils/isInSeason", () => ({ default: () => inSeason }));
       await renderAt("/region/경북/봉화");
-      const { daily, season, chart } = await findSections();
-      const rank = screen.getByRole("heading", { name: "경북의 다른 조합 시세" });
 
-      expect(isBefore(daily, season)).toBe(true);
-      expect(isBefore(rank, chart)).toBe(true);
-    });
-
-    it("시즌 외에는 시즌 등급표가 먼저 온다", async () => {
-      vi.doMock("../../utils/isInSeason", () => ({ default: () => false }));
-      await renderAt("/region/경북/봉화");
-      const { daily, season } = await findSections();
-
-      expect(isBefore(season, daily)).toBe(true);
+      expect(await screen.findByText(sentence)).toBeInTheDocument();
     });
   });
 

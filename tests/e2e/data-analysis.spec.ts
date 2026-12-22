@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { setupCompletedOnboarding, waitForDataReady } from "./helpers";
+import { setupMyRegion, waitForDataReady } from "./helpers";
 
 /** 모든 조회 조건을 명시한 순위 뷰 링크 */
 const RANK_URL =
@@ -7,7 +7,7 @@ const RANK_URL =
 
 test.describe("데이터 분석", () => {
   test.beforeEach(async ({ page }) => {
-    await setupCompletedOnboarding(page);
+    await setupMyRegion(page);
   });
 
   test("헤더·질문 템플릿·조회 기간·요약이 렌더링된다", async ({ page }) => {

@@ -1,18 +1,12 @@
 import { Box, useTheme } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { REGION_BREAKDOWN_TABLE } from "../../const/Common";
+import formatChange from "../../utils/formatChange";
+import trendColor from "../../utils/trendColor";
 
 type ChangeBadgeProps = {
   /** 전일 대비 변화율 (%) */
   changePercent: number;
-};
-
-/** 부호에 맞는 화살표와 절댓값 텍스트 */
-const formatChange = (changePercent: number): string => {
-  const magnitude = Math.abs(changePercent).toFixed(1);
-  if (changePercent > 0) return `▲ ${magnitude}%`;
-  if (changePercent < 0) return `▼ ${magnitude}%`;
-  return `— ${magnitude}%`;
 };
 
 /**
@@ -21,12 +15,7 @@ const formatChange = (changePercent: number): string => {
  */
 const ChangeBadge = ({ changePercent }: ChangeBadgeProps) => {
   const theme = useTheme();
-  const color =
-    changePercent > 0
-      ? theme.palette.chart.up
-      : changePercent < 0
-        ? theme.palette.chart.down
-        : theme.palette.text.secondary;
+  const color = trendColor(theme, changePercent);
 
   return (
     <Box

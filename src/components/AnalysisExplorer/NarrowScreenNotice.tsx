@@ -1,6 +1,5 @@
-import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
-import DesktopWindowsOutlinedIcon from "@mui/icons-material/DesktopWindowsOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 type NarrowScreenNoticeProps = {
@@ -16,32 +15,17 @@ const ALTERNATIVES = [
 
 /** 좁은 화면 안내 — 분석 도구는 큰 화면 전용, 공유 링크는 "그래도 보기"로 열 수 있다 */
 const NarrowScreenNotice = ({ onProceed }: NarrowScreenNoticeProps) => (
-  <Paper
-    variant="outlined"
-    sx={{ p: 3, borderRadius: "0.75rem", borderColor: "surface.border", maxWidth: 480, mx: "auto", mt: { xs: 2, sm: 6 }, wordBreak: "keep-all" }}
+  <Box
+    sx={{ maxWidth: 480, mx: "auto", mt: { xs: 3, sm: 6 }, wordBreak: "keep-all" }}
   >
-    <Box
-      sx={{
-        width: 44,
-        height: 44,
-        borderRadius: "0.75rem",
-        display: "grid",
-        placeItems: "center",
-        bgcolor: "action.hover",
-        color: "primary.main",
-        mb: 2,
-      }}
-    >
-      <DesktopWindowsOutlinedIcon />
-    </Box>
-    <Typography component="h1" sx={{ fontSize: "1.375rem", fontWeight: 800, letterSpacing: "-0.03em" }}>
+    <Typography component="h1" sx={{ fontSize: "1.375rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
       데이터 분석은 큰 화면용입니다
     </Typography>
     <Typography sx={{ mt: 1, fontSize: "0.9375rem", color: "text.secondary", lineHeight: 1.6 }}>
       여러 시즌을 겹쳐 보고 조건을 바꿔 가며 비교하는 도구라 PC나 가로로 둔 태블릿에서 가장 잘 보입니다.
     </Typography>
 
-    <Stack sx={{ mt: 2.5 }} gap={1}>
+    <Stack sx={{ mt: 3 }}>
       {ALTERNATIVES.map((item) => (
         <Box
           key={item.to}
@@ -51,15 +35,13 @@ const NarrowScreenNotice = ({ onProceed }: NarrowScreenNoticeProps) => (
             display: "flex",
             alignItems: "center",
             gap: 1.5,
-            px: 2,
-            py: 1.5,
-            borderRadius: "0.625rem",
-            border: 1,
+            py: 1.75,
+            borderTop: 1,
             borderColor: "surface.border",
             color: "text.primary",
             textDecoration: "none",
-            transition: "background-color 120ms",
             "&:hover": { bgcolor: "action.hover" },
+            "&:focus-visible": { outline: "2px solid", outlineColor: "text.primary" },
           }}
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -74,7 +56,7 @@ const NarrowScreenNotice = ({ onProceed }: NarrowScreenNoticeProps) => (
     <Button fullWidth color="inherit" onClick={onProceed} sx={{ mt: 2, color: "text.secondary", fontWeight: 600 }}>
       그래도 분석 도구 보기
     </Button>
-  </Paper>
+  </Box>
 );
 
 export default NarrowScreenNotice;

@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { setupCompletedOnboarding, waitForDataReady } from "./helpers";
+import { setupMyRegion, waitForDataReady } from "./helpers";
 
 test.describe("페이지 내비게이션", () => {
   test.beforeEach(async ({ page }) => {
-    await setupCompletedOnboarding(page);
+    await setupMyRegion(page);
   });
 
   test("대시보드에서 데이터 분석 페이지로 이동할 수 있다", async ({ page }) => {

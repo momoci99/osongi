@@ -6,6 +6,7 @@ import { isMobileWidth, scaleFont, scaleMargin } from "../../../../utils/d3/char
 import { COMPOSITION_CHART, ONGOING_SEASON_LABEL, RANK_CHART } from "../../../../const/AnalysisCharts";
 import { GradeKeyToKorean } from "../../../../const/Common";
 import { hideTooltip, placeTooltip } from "../chartTooltip";
+import readableInk from "../../../../utils/d3/readableInk";
 import { renderTooltipHtml } from "../lineTooltip";
 import { formatAxisValue, formatQuantity, formatShare } from "../../../../utils/analysisQuery/format";
 import type { CompositionColumn } from "../../../../utils/analysisQuery/compositionModel";
@@ -98,7 +99,7 @@ const useDrawCompositionChart = ({ columns, axis, granularity, ongoingYear, them
         .attr("x", (column) => (x(column.key) ?? 0) + x.bandwidth() / 2)
         .attr("dy", COMPOSITION_CHART.ONGOING_LABEL_LINE_HEIGHT)
         .attr("font-size", scaleFont(COMPOSITION_CHART.FONT_SIZE - 1))
-        .attr("fill", theme.palette.primary.main)
+        .attr("fill", theme.palette.text.secondary)
         .text(ONGOING_SEASON_LABEL);
 
       const bars = g
@@ -137,7 +138,7 @@ const useDrawCompositionChart = ({ columns, axis, granularity, ongoingYear, them
         .attr("text-anchor", "middle")
         .attr("font-size", scaleFont(COMPOSITION_CHART.FONT_SIZE - 1))
         .attr("font-weight", 700)
-        .attr("fill", theme.palette.surface.base)
+        .attr("fill", (segment) => readableInk(theme.palette.chart[segment.grade], theme))
         .attr("pointer-events", "none")
         .style("font-variant-numeric", "tabular-nums")
         .text((segment) => `${Math.round(segment.share * RANK_CHART.PERCENT)}`);

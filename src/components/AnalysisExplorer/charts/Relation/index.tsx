@@ -18,8 +18,8 @@ const Relation = ({ query, model }: RelationProps) => {
   const seriesKeys = [...new Set(model.points.map((point) => point.seriesKey))].sort((a, b) => b.localeCompare(a));
   const colorOf = (key: string) => {
     if (query.groupBy === "region") return regionColor(key);
-    if (query.groupBy === "year" && Number(key) !== latestYear) return theme.palette.text.secondary;
-    return theme.palette.primary.main;
+    if (query.groupBy === "year" && Number(key) !== latestYear) return theme.palette.chart.soft;
+    return theme.palette.chart.main;
   };
   const { containerRef, svgRef, tooltipRef, height } = useDrawRelation({ model, query, theme });
 
@@ -40,7 +40,7 @@ const Relation = ({ query, model }: RelationProps) => {
         <Box ref={tooltipRef} sx={chartTooltipSx} aria-hidden />
       </Box>
       {query.groupBy !== "none" ? (
-        <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, px: { xs: 1.75, sm: 2.25 }, pt: 1 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, pt: 1 }}>
           {seriesKeys.map((key) => (
             <Box key={key} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
               <Box component="span" sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: colorOf(key), opacity: query.groupBy === "year" && Number(key) !== latestYear ? RELATION_CHART.CONTEXT_OPACITY : RELATION_CHART.POINT_OPACITY }} />

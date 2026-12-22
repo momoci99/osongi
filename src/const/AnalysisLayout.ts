@@ -3,15 +3,15 @@
 /** 페이지 그리드 */
 export const EXPLORER_LAYOUT = {
   /** 필터 사이드바 폭 (px) */
-  SIDEBAR_WIDTH: 264,
+  SIDEBAR_WIDTH: 248,
   /** 필터 사이드바가 왼쪽에 붙는 최소 브레이크포인트. 미만이면 결과 위로 쌓인다 */
   SIDEBAR_BREAKPOINT: "lg",
   /** sticky 사이드바 상단 여백 (px) — 전역 내비 높이 + 여유 */
   STICKY_TOP: 80,
-  /** 요약 띠 칸 최소 폭 (px) — 좁으면 다음 줄로 흐른다 */
-  SUMMARY_TILE_MIN_WIDTH: 132,
   /** 섹션 간 세로 간격 (MUI spacing) */
-  SECTION_GAP: 2,
+  SECTION_GAP: 3.5,
+  /** 필터와 결과 사이 간격 (MUI spacing) */
+  COLUMN_GAP: 6,
   /** 메인 뷰 최소 높이 (px) */
   VIEW_MIN_HEIGHT: 520,
   /** 분석 도구를 바로 여는 최소 화면 폭 (px) — 미만이면 큰 화면 안내 (가로 태블릿은 허용) */
@@ -46,14 +46,6 @@ export const SEASON_STRIP = {
   MIN_BAR_WIDTH: 0.8,
   /** 인접 막대 사이 틈 (px) */
   BAR_GAP: 0.4,
-} as const;
-
-/** 질문 템플릿 카드 */
-export const TEMPLATE_BAR = {
-  /** 카드 최소 폭 (px). 좁은 화면은 가로 스크롤 */
-  CARD_MIN_WIDTH: 168,
-  /** 한 줄 카드에서 질문 툴팁이 뜨기까지 (ms) */
-  TOOLTIP_DELAY_MS: 300,
 } as const;
 
 /** 상세 표 */
@@ -102,7 +94,7 @@ export const LINE_CHART = {
   /** 월 눈금을 그리는 시즌 구간 최소 폭 (px) */
   MONTH_TICK_MIN_SEGMENT_WIDTH: 140,
   /** 문맥 시리즈 최소·최대 불투명도 (오래된 시즌일수록 흐리게) */
-  CONTEXT_OPACITY: { MIN: 0.35, MAX: 0.75 },
+  CONTEXT_OPACITY: { MIN: 0.35, MAX: 0.7 },
   /** 시즌 일차 축 눈금 간격 (일) */
   SEASON_DAY_TICK_STEP: 10,
   /** 축 글자 크기 (px) */
@@ -134,11 +126,6 @@ export const HEATMAP = {
   /** 가로 스크롤 전환 기준 셀 최소 폭 (px) */
   MIN_CELL_WIDTH: 5,
   MARGIN: { top: 24, right: 12, bottom: 8, left: 64 },
-  /**
-   * 색 램프 시작점 — 표면색과 강조색 사이 위치.
-   * 다크 표면은 어두운 초록과 거의 구분되지 않아 더 앞에서 시작한다.
-   */
-  RAMP_START: { LIGHT: 0.1, DARK: 0.3 },
   /** 범례 그라데이션 폭·높이 (px) */
   LEGEND_WIDTH: 160,
   LEGEND_HEIGHT: 8,
@@ -181,8 +168,6 @@ export const COVERAGE_MATRIX = {
   CELL_GAP: 2,
   CELL_RADIUS: 3,
   CELL_TEXT_MIN_WIDTH: 26,
-  DARK_FILL_RATIO: 0.55,
-  RAMP_START: 0.1,
   EMPTY_STROKE_WIDTH: 1,
   AXIS_FONT_SIZE: 11,
   REGION_DOT_RADIUS: 3,
@@ -228,8 +213,8 @@ export const EXPLORER_DATA_CACHE = {
   IDLE_FALLBACK_MS: 300,
 } as const;
 
-/** 카드 폭 가득 그리는 SVG 안 제목의 왼쪽 들여쓰기 (px) — 카드 머리글 가로 여백(MUI spacing 1.75 / 2.25)과 맞춘다 */
-export const CHART_TITLE_INSET = { MOBILE: 14, DESKTOP: 18 } as const;
+/** SVG 안 제목의 왼쪽 들여쓰기 (px) — 상자가 없으므로 머리글과 같은 왼쪽 끝에 둔다 */
+export const CHART_TITLE_INSET = { MOBILE: 0, DESKTOP: 0 } as const;
 
 /** 날씨 뷰 (시즌별 공판량·강수·기온 세로 나열) */
 export const WEATHER_CHART = {

@@ -11,7 +11,7 @@ type WeatherNormalsProps = {
   model: WeatherNormalsModel;
 };
 
-const GUTTER = { xs: 1.75, sm: 2.25 };
+const GUTTER = 0;
 
 /** 소제목 */
 const SubTitle = ({ children }: { children: ReactNode }) => (
@@ -54,8 +54,8 @@ const WeatherNormals = ({ model }: WeatherNormalsProps) => {
           <SubTitle>달마다 역대 몇 번째인가</SubTitle>
           <MonthlyStripsChart strips={strips} selectedYear={selectedYear} />
           <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, pt: 1.25 }}>
-            <LegendSwatch color={theme.palette.text.primary} label={`${selectedYear} 시즌`} variant="dot" />
-            <LegendSwatch color={theme.palette.text.primary} label="진행 중인 달 (순위 없음)" variant="ring" />
+            <LegendSwatch color={theme.palette.chart.main} label={`${selectedYear} 시즌`} variant="dot" />
+            <LegendSwatch color={theme.palette.chart.main} label="진행 중인 달 (순위 없음)" variant="ring" />
             <LegendSwatch color={theme.palette.text.secondary} label="다른 해" variant="dot" opacity={0.4} />
             <LegendSwatch color={theme.palette.text.secondary} label="역대 중앙값" variant="tick" />
           </Box>

@@ -16,9 +16,6 @@ export const AUCTION_SEASON = {
 /** 2013~2026 시즌 첫 공판일의 범위 (가장 이른 해 2014, 가장 늦은 해 2025) */
 export const FIRST_AUCTION_RANGE_LABEL = "9월 1일~22일";
 
-/** 연간 추이에서 최신 시즌이 아닌 막대의 불투명도 */
-export const PAST_SEASON_BAR_OPACITY = 0.42;
-
 // ===== 기본 날짜 범위 설정 =====
 export const DEFAULT_DATE_RANGE = {
   RECENT_DAYS: 7, // 최근 N일

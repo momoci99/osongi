@@ -70,7 +70,7 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
     showShiftedRain,
     theme,
   });
-  const { weather, weight } = theme.palette.chart;
+  const { weather, main } = theme.palette.chart;
   const panelYears = model?.panels.map((panel) => panel.year) ?? [];
   const normals = useWeatherNormals(files, panelYears);
   const selectedPanel = model?.panels.find((panel) => panel.year === normals.model?.selectedYear);
@@ -92,7 +92,6 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
           flexWrap: "wrap",
           alignItems: "center",
           gap: 1,
-          px: { xs: 1.75, sm: 2.25 },
           pb: 1.5,
         }}
       >
@@ -111,13 +110,13 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
       {/** 폭 측정 컨테이너는 항상 마운트한다 — 로딩 뒤에 붙이면 ResizeObserver 가 붙지 않는다 */}
       <Box ref={containerRef} sx={{ position: "relative", width: "100%" }}>
         {error ? (
-          <Box sx={{ px: { xs: 1.75, sm: 2.25 }, py: 2 }}>
+          <Box sx={{ py: 2 }}>
             <Typography color="error" sx={{ fontSize: "0.8125rem" }}>
               기상 자료를 불러오지 못했습니다: {error.message}
             </Typography>
           </Box>
         ) : loading || !model ? (
-          <Box sx={{ px: { xs: 1, sm: 1.5 } }}>
+          <Box >
             <Skeleton
               variant="rounded"
               height={EXPLORER_LAYOUT.VIEW_MIN_HEIGHT}
@@ -143,11 +142,10 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
           flexWrap: "wrap",
           columnGap: 2,
           rowGap: 0.75,
-          px: { xs: 1.75, sm: 2.25 },
           pt: 1.25,
         }}
       >
-        <LegendSwatch color={weight.main} label="일 공판량" variant="bar" />
+        <LegendSwatch color={main} label="일 공판량" variant="bar" />
         <LegendSwatch color={weather.rain} label="일 강수량" variant="bar" />
         {showShiftedRain ? (
           <LegendSwatch
@@ -167,7 +165,6 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
 
       <Box
         sx={{
-          px: { xs: 1.75, sm: 2.25 },
           pt: 1.25,
           display: "grid",
           gap: 0.25,

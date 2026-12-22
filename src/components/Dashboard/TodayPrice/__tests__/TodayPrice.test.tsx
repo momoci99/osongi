@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "../../../../theme";
 import type { PriceContextManifest } from "../../../../types/priceContext";
@@ -16,7 +17,11 @@ const scope: DashboardScope = {
     { gradeKey: "grade1", quantityKg: 0.09, unitPriceWon: 1200000.4 },
     { gradeKey: "grade3Stopped", quantityKg: 20, unitPriceWon: 700000 },
   ],
-  weekly: [],
+  weekly: [
+    { date: "2026-10-26", gradeKey: "grade1", quantityKg: 0.5, unitPriceWon: 2000000 },
+    { date: LATEST, gradeKey: "grade1", quantityKg: 0.09, unitPriceWon: 1200000 },
+    { date: LATEST, gradeKey: "grade3Stopped", quantityKg: 20, unitPriceWon: 700000 },
+  ],
   dayComparison: null,
   kpis: [{ title: "전국 총 판매량", content: "20.09", suffix: "kg" }],
 };
@@ -43,28 +48,55 @@ const renderToday = (props: Partial<Parameters<typeof TodayPrice>[0]> = {}) =>
     </ThemeProvider>,
   );
 
+const gradeButton = (name: RegExp) => screen.getByRole("button", { name });
+
 describe("TodayPrice", () => {
   it("가장 높은 등급의 결론을 문장으로 말하고 적은 거래량을 알린다", () => {
     renderToday();
+    expect(gradeButton(/^1등품/)).toHaveAttribute("aria-pressed", "true");
     expect(
-      screen.getByText("직전 거래(10/26)보다 40.0% 내렸습니다. 예년 이맘때의 3.0배입니다."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("거래량이 0.09kg로 적어 참고용입니다.")).toBeInTheDocument();
+      screen.getByText(/^직전 거래\(10\/26\)보다/),
+    ).toHaveTextContent("직전 거래(10/26)보다 40.0% 내렸습니다. 예년 이맘때의 3.0배입니다.");
+    expect(screen.getByText("40.0% 내렸습니다")).toHaveStyle({ color: theme.palette.chart.down });
+    expect(screen.getByText("0.09kg만 거래돼 참고용입니다.")).toBeInTheDocument();
   });
 
-  it("등급마다 단가·직전 거래 대비·예년 범위를 보여준다", () => {
+  it("목록에 등급마다 단가와 직전 거래 대비를 보여준다", () => {
     renderToday();
-    const [first, second] = screen.getAllByRole("listitem");
+    const first = gradeButton(/^1등품/);
     expect(within(first).getByText("1,200,000원")).toBeInTheDocument();
-    expect(within(first).getByText("10/26 대비")).toBeInTheDocument();
-    expect(within(first).getByText("예년 22만~54만원")).toBeInTheDocument();
-    expect(within(second).getByText("비교할 거래 없음")).toBeInTheDocument();
-    expect(within(second).getByText("예년 기록 부족")).toBeInTheDocument();
+    expect(within(first).getByText("▼ 40.0%")).toBeInTheDocument();
+    expect(within(gradeButton(/^3등품/)).getByText("비교할 거래 없음")).toBeInTheDocument();
   });
 
-  it("맥락을 받지 못해도 시세는 보여준다", () => {
+  it("등급을 누르면 그래프와 최근 거래가 그 등급으로 바뀐다", async () => {
+    renderToday();
+    await userEvent.click(gradeButton(/^3등품/));
+    expect(screen.getByRole("img", { name: /^3등품 이번 시즌 단가 그래프/ })).toBeInTheDocument();
+    expect(screen.getByText("예년과 비교할 기록이 부족합니다.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "3등품 생장정지품 최근 7일" })).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
+  });
+
+  it("고른 등급이 새 범위에 없으면 가장 높은 등급으로 돌아간다", async () => {
+    const { rerender } = renderToday();
+    await userEvent.click(gradeButton(/^3등품/));
+    rerender(
+      <ThemeProvider theme={theme}>
+        <TodayPrice
+          scope={{ ...scope, gradeRows: scope.gradeRows.slice(0, 1) }}
+          latestDate={LATEST}
+          context={context}
+        />
+      </ThemeProvider>,
+    );
+    expect(gradeButton(/^1등품/)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("맥락을 받지 못해도 시세는 보여주고 그래프만 뺀다", () => {
     renderToday({ context: null });
-    expect(screen.getByText("1,200,000원")).toBeInTheDocument();
+    expect(within(gradeButton(/^1등품/)).getByText("1,200,000원")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
   it("거래가 없으면 안내한다", () => {

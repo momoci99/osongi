@@ -18,7 +18,7 @@ const FireEventList = ({ events }: FireEventListProps) => (
   <Box
     component="section"
     aria-label="대형 산불 기록"
-    sx={{ mt: 2, pt: 2, borderTop: 1, borderColor: "divider" }}
+    sx={{ mt: 2.5 }}
   >
     <Typography
       variant="caption"
@@ -61,7 +61,7 @@ const FireEventList = ({ events }: FireEventListProps) => (
       ))}
     </Box>
     <Typography variant="caption" sx={{ display: "block", mt: 1.25, color: "text.secondary" }}>
-      차트의 점선은 불난 뒤 첫 시즌 앞에 표시했습니다. 피해면적은 산림청 산불통계·발표 기준입니다.
+      그래프의 점선은 불난 뒤 첫 시즌 앞에 표시했습니다. 피해면적은 산림청 산불통계·발표 기준입니다.
     </Typography>
   </Box>
 );

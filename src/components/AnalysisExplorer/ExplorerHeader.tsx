@@ -34,17 +34,17 @@ const ExplorerHeader = ({ availableYears, recordCount, latestDate }: ExplorerHea
     <Box
       sx={{
         display: "flex",
-        alignItems: "flex-end",
+        alignItems: "center",
         justifyContent: "space-between",
         flexWrap: "wrap",
         gap: 1.5,
       }}
     >
-      <Box sx={{ minWidth: 0 }}>
-        <Typography component="h1" sx={{ fontSize: { xs: "1.5rem", md: "1.75rem" }, fontWeight: 800, letterSpacing: "-0.03em" }}>
+      <Box sx={{ minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 1.5 }}>
+        <Typography component="h1" sx={{ fontSize: "1.5rem", fontWeight: 700, letterSpacing: "-0.02em" }}>
           데이터 분석
         </Typography>
-        <Typography sx={{ fontSize: "0.8125rem", color: "text.secondary", fontVariantNumeric: "tabular-nums", mt: 0.25 }}>
+        <Typography sx={{ fontSize: "0.875rem", color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>
           {firstYear}–{lastYear} · {availableYears.length}개 시즌 · 공판 {formatInteger(recordCount)}건
           {latestDate ? ` · 최신 ${latestDate.replaceAll("-", ".")}` : ""}
         </Typography>
@@ -52,11 +52,11 @@ const ExplorerHeader = ({ availableYears, recordCount, latestDate }: ExplorerHea
       <Tooltip title="지금 보고 있는 조건 그대로 열리는 링크">
         <Button
           size="small"
-          variant="outlined"
+          variant="text"
           color="inherit"
           startIcon={copied ? <CheckIcon fontSize="small" /> : <LinkIcon fontSize="small" />}
           onClick={handleCopy}
-          sx={{ borderColor: "surface.border", color: copied ? "primary.main" : "text.secondary", fontWeight: 600 }}
+          sx={{ color: copied ? "text.primary" : "text.secondary", fontWeight: 600 }}
         >
           {copied ? "복사됨" : "링크 복사"}
         </Button>

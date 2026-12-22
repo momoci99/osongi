@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as d3 from "d3";
+import readableInk from "../../../../utils/d3/readableInk";
 import type { Theme } from "@mui/material/styles";
 import { COVERAGE_MATRIX } from "../../../../const/AnalysisLayout";
 import { regionColor } from "../../../../const/Regions";
@@ -44,7 +45,6 @@ const useDrawCoverage = ({ coverage, colorScale, theme }: UseDrawCoverageParams)
       const matrixCells: MatrixCell[] = coverage.unions.flatMap(({ region, union }) =>
         coverage.years.map((year) => cellByKey.get(`${union}|${year}`) ?? { region, union, year, tradingDays: 0, empty: true }),
       ).map((cell) => ({ ...cell, empty: "empty" in cell ? cell.empty : false }));
-      const maxValue = Math.max(...coverage.cells.map((cell) => cell.tradingDays), 0);
 
       const svg = d3.select(svgEl).attr("width", svgWidth).attr("height", innerHeight + margin.top + margin.bottom);
       svg.selectAll("*").remove();
@@ -113,7 +113,7 @@ const useDrawCoverage = ({ coverage, colorScale, theme }: UseDrawCoverageParams)
           .attr("dy", "0.32em")
           .attr("text-anchor", "middle")
           .attr("font-size", scaleFont(COVERAGE_MATRIX.AXIS_FONT_SIZE))
-          .attr("fill", (cell) => cell.tradingDays > maxValue * COVERAGE_MATRIX.DARK_FILL_RATIO ? theme.palette.text.primary : theme.palette.text.secondary)
+          .attr("fill", (cell) => readableInk(colorScale(cell.tradingDays), theme))
           .attr("pointer-events", "none")
           .style("font-variant-numeric", "tabular-nums")
           .text((cell) => formatInteger(cell.tradingDays));

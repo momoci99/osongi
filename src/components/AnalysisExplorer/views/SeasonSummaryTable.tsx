@@ -57,7 +57,7 @@ const SeasonSummaryTable = ({ summaries, ongoingYear }: SeasonSummaryTableProps)
                 {season.year === ongoingYear ? (
                   <Box
                     component="span"
-                    sx={{ display: "block", fontSize: "0.6875rem", fontWeight: 600, color: "primary.main" }}
+                    sx={{ display: "block", fontSize: "0.6875rem", fontWeight: 600, color: "text.secondary" }}
                   >
                     {ONGOING_SEASON_LABEL}
                   </Box>

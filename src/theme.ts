@@ -30,11 +30,15 @@ declare module "@mui/material/styles" {
 }
 
 type ChartPalette = {
-  weight: { main: string; light: string; dark: string };
+  /** 차트의 주인공 자료. 라이트에서는 글자용 대표색이 면에서 탁해 보여 더 밝은 금색을 쓴다 */
+  main: string;
+  /** 크기를 칠하는 단계 색 (작은 값 → 큰 값). 바탕에서 멀어지는 쪽으로만 명도가 움직인다 */
+  ramp: string[];
+  /** 옅은 대표색 — 고르지 않은 막대, 지난 시즌 선처럼 배경이 되는 자료 */
+  soft: string;
   /** 날씨 뷰 — 기온 밴드·지면온도 선은 한 영역에 겹치므로 서로 구분되게 검증했다 (dataviz validate_palette) */
   weather: { rain: string; temperature: string; ground: string };
-  price: { main: string; light: string; dark: string };
-  /** 대형 산불 표식 — 공판량(초록)·단가(송이색)와 겹치지 않는 주홍 */
+  /** 대형 산불 표식 — 무채색 막대 위에서 눈에 띄는 주홍 */
   fire: string;
   up: string;
   down: string;
@@ -47,79 +51,70 @@ type ChartPalette = {
 };
 
 /**
- * 솔숲 색상 토큰.
+ * 색상 토큰.
  *
- * 이전 팔레트는 바닥·카드·테두리·보조 글자가 모두 갈색이라, 그 위에 올린
- * 초록·파랑 데이터가 보색 위에서 탁해 보였다. 송이가 나는 솔숲에서 색을 다시 가져온다.
- *
- * 1. 표면은 솔잎 그늘(H160 부근)의 저채도 녹색. 데이터 색이 갈색에 물들지 않는다.
- * 2. 본문은 송이 속살의 아이보리. 표면과 온도 차가 나서 숫자가 먼저 읽힌다.
- * 3. 물량은 솔 초록, 단가는 송이색으로 역할을 고정한다. 단가가 파랑이던 때는
- *    2등품 파랑과 같은 색이라 의미가 겹쳤다.
+ * 1. 표면·테두리·글자는 무채색이다. 초록 기운을 깔았던 솔숲 팔레트는 화면 전체가
+ *    물든 듯 보여 걷어냈다. 색은 뜻이 있는 자리에만 쓴다.
+ * 2. 증감은 국내 주식 시세처럼 상승 빨강, 하락 파랑이다.
+ * 3. 대표색(primary)은 하나다. 로고, 고른 항목, 차트의 주인공 자료에 같이 쓴다.
  * 4. 등급 색은 색조와 함께 명도도 벌린다. 2등품 파랑과 3등품(개산품) 보라는
  *    명도가 비슷하면 적록색약에서 같은 색으로 보인다.
  *
  * accent(송이 갓 적갈색)는 경북 지역색(H28)과 겹치지 않게 H16 부근에 둔다.
  */
-const PINE_FOREST = {
+const COLOR_TOKENS = {
   light: {
     /** 라이트에서는 카드가 바닥보다 밝아야 떠 보인다 */
-    base: "#F1F5F2",
+    base: "#F5F5F6",
     raised: "#FFFFFF",
     overlay: "#FFFFFF",
-    border: "#DAE3DD",
-    borderStrong: "#BBC8C0",
-    foreground: "#14201B",
-    muted: "#55655D",
-    subtle: "#7A8981",
-    primary: "#0F6B45",
-    primaryDim: "#0A4F33",
+    border: "#E3E4E6",
+    borderStrong: "#C4C7CB",
+    foreground: "#17181A",
+    muted: "#5C6066",
+    subtle: "#82868C",
+    brand: "#985800",
+    /** 막대·선처럼 면적이 있는 자리의 대표색 */
+    brandFill: "#D67F00",
+    brandSoft: "#F6C878",
     accent: "#A7401B",
-    up: "#A86400",
-    down: "#087E9B",
-    weightLight: "#7CC7A2",
-    weightDark: "#0A4F33",
-    price: "#6B4226",
-    priceLight: "#B8957C",
-    priceDark: "#4A2C18",
-    grade1: "#17965F",
-    grade2: "#1D50C4",
-    grade3Stopped: "#C07A00",
-    grade3Estimated: "#A964EC",
-    gradeBelow: "#C5322B",
-    mixedGrade: "#7D8983",
+    up: "#D0281C",
+    down: "#1D64D8",
+    grade1: "#D67F00",
+    grade2: "#2F62CC",
+    grade3Stopped: "#0E9488",
+    grade3Estimated: "#9A78DC",
+    gradeBelow: "#CF6259",
+    mixedGrade: "#7D8790",
   },
   dark: {
-    base: "#0B1210",
-    raised: "#141E1B",
-    overlay: "#1E2B27",
-    border: "#32433D",
-    borderStrong: "#4A5F57",
-    foreground: "#F6F2E9",
-    muted: "#A2B0A9",
-    subtle: "#74857D",
-    primary: "#52CC93",
-    primaryDim: "#2B8A60",
+    base: "#0E0F10",
+    raised: "#17181A",
+    overlay: "#232528",
+    border: "#383B3F",
+    borderStrong: "#565A60",
+    foreground: "#F2F3F4",
+    muted: "#A6AAB0",
+    subtle: "#7B8087",
+    brand: "#EDB53A",
+    brandFill: "#EDB53A",
+    brandSoft: "#6D5727",
     accent: "#E07A52",
-    up: "#FFC650",
-    down: "#4BCFEA",
-    weightLight: "#93E3BD",
-    weightDark: "#2B8A60",
-    price: "#F2DFC0",
-    priceLight: "#FBF0DC",
-    priceDark: "#CDB48C",
-    grade1: "#52CC93",
+    up: "#FF6B62",
+    down: "#5B9DFF",
+    grade1: "#EDB53A",
     grade2: "#4C90FA",
-    grade3Stopped: "#F5B52E",
-    grade3Estimated: "#D5B5FF",
-    gradeBelow: "#F7736A",
-    mixedGrade: "#84958D",
+    grade3Stopped: "#2BB5A6",
+    grade3Estimated: "#BBA3F0",
+    gradeBelow: "#D9776E",
+    mixedGrade: "#68727C",
   },
 } as const;
 
 /** 공통 타이포그래피 설정 */
 const commonTypography = {
   fontFamily: [
+    '"Pretendard Variable"',
     '"Pretendard"',
     '"Noto Sans KR"',
     "-apple-system",
@@ -145,21 +140,16 @@ const commonTypography = {
   overline: { fontWeight: 400 },
 };
 
-/** 차트 역할 색 — 물량은 솔 초록, 단가는 송이색 */
+/** 차트 역할 색 — 크기는 대표색 한 가지의 단계로, 나머지 색은 뜻이 있는 계열에만 */
 const chartPalette = (
-  tokens: (typeof PINE_FOREST)["light" | "dark"],
+  tokens: (typeof COLOR_TOKENS)["light" | "dark"],
   isLight: boolean
 ): ChartPalette => ({
-  weight: {
-    main: tokens.primary,
-    light: tokens.weightLight,
-    dark: tokens.weightDark,
-  },
-  price: {
-    main: tokens.price,
-    light: tokens.priceLight,
-    dark: tokens.priceDark,
-  },
+  main: tokens.brandFill,
+  ramp: isLight
+    ? ["#FFEBB8", "#FBB72E", "#D67200", "#7A3200"]
+    : ["#35291A", "#84521A", "#D98F22", "#FFE394"],
+  soft: tokens.brandSoft,
   weather: isLight
     ? { rain: "#0B7FB0", temperature: "#BA7308", ground: "#1450D2" }
     : { rain: "#1C97C4", temperature: "#C08419", ground: "#6A8FE8" },
@@ -177,16 +167,15 @@ const chartPalette = (
 /** 테마 생성 함수 */
 export const createAppTheme = (mode: PaletteMode) => {
   const isLight = mode === "light";
-  const tokens = isLight ? PINE_FOREST.light : PINE_FOREST.dark;
+  const tokens = isLight ? COLOR_TOKENS.light : COLOR_TOKENS.dark;
 
   return createTheme({
     palette: {
       mode,
       primary: {
-        main: tokens.primary,
-        dark: tokens.primaryDim,
-        /** 초록 위에 얹는 글자. 다크는 바닥색, 라이트는 흰색이 대비가 크다 */
-        contrastText: isLight ? "#FFFFFF" : tokens.base,
+        main: tokens.brand,
+        dark: tokens.brand,
+        contrastText: tokens.raised,
       },
       secondary: { main: tokens.accent },
       surface: {
@@ -208,9 +197,9 @@ export const createAppTheme = (mode: PaletteMode) => {
         disabled: tokens.subtle,
       },
       divider: tokens.border,
-      error: { main: tokens.gradeBelow },
-      warning: { main: tokens.grade3Stopped },
-      success: { main: tokens.primary },
+      error: { main: tokens.up },
+      warning: { main: tokens.brandFill },
+      success: { main: tokens.grade3Stopped },
       info: { main: tokens.grade2 },
     },
     typography: commonTypography,

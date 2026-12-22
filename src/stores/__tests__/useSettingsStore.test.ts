@@ -8,7 +8,6 @@ describe("useSettingsStore", () => {
       themeMode: "dark",
       myRegion: null,
       myUnion: null,
-      hasCompletedOnboarding: false,
       displayMode: "default",
     });
   });
@@ -25,10 +24,6 @@ describe("useSettingsStore", () => {
 
     it("myUnion은 null이다", () => {
       expect(useSettingsStore.getState().myUnion).toBeNull();
-    });
-
-    it("hasCompletedOnboarding은 false이다", () => {
-      expect(useSettingsStore.getState().hasCompletedOnboarding).toBe(false);
     });
 
     it("displayMode는 default이다", () => {
@@ -82,14 +77,6 @@ describe("useSettingsStore", () => {
       useSettingsStore.setState({ myUnion: "양양군산림조합" });
       useSettingsStore.getState().setMyUnion(null);
       expect(useSettingsStore.getState().myUnion).toBeNull();
-    });
-  });
-
-  /** completeOnboarding */
-  describe("completeOnboarding", () => {
-    it("온보딩 완료 플래그를 true로 설정한다", () => {
-      useSettingsStore.getState().completeOnboarding();
-      expect(useSettingsStore.getState().hasCompletedOnboarding).toBe(true);
     });
   });
 

@@ -30,7 +30,7 @@ export const formatMonthDay = (date: string) => `${Number(date.slice(5, 7))}월 
 
 /** 호버한 하루의 툴팁 행 */
 export const tooltipRows = (day: WeatherChartDay, theme: Theme, showShiftedRain: boolean): TooltipRow[] => {
-  const { weather, weight } = theme.palette.chart;
+  const { weather, main } = theme.palette.chart;
   const row = (key: string, label: string, color: string, value: string, opacity = 1): TooltipRow => ({
     key,
     label,
@@ -43,7 +43,7 @@ export const tooltipRows = (day: WeatherChartDay, theme: Theme, showShiftedRain:
   const temperature =
     day.minTa === null || day.maxTa === null ? "—" : `${day.minTa.toFixed(1)} ~ ${day.maxTa.toFixed(1)}°C`;
   return [
-    row("quantity", "공판량", weight.main, day.quantity === null ? "공판 없음" : `${formatInteger(day.quantity)}kg`),
+    row("quantity", "공판량", main, day.quantity === null ? "공판 없음" : `${formatInteger(day.quantity)}kg`),
     row("rain", "강수", weather.rain, formatDecimal(day.rain, "mm")),
     ...(showShiftedRain
       ? [

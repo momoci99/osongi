@@ -16,13 +16,6 @@ export const GRADE_OPTIONS = [
   { value: "mixedGrade", label: "혼합품" },
 ] as const;
 
-/** 첫 방문 지역 선택 버튼 (px) */
-export const REGION_ONBOARDING = {
-  DOT_SIZE: 8,
-  /** 손가락으로 누르기 충분한 높이 */
-  TOUCH_HEIGHT: 44,
-} as const;
-
 /** 가로 스크롤 끝 페이드 */
 export const SCROLL_FADE = {
   /** 페이드 폭 (px) */
@@ -85,10 +78,4 @@ export const REGION_BREAKDOWN_TABLE = {
   CHANGE_BADGE_BG_ALPHA: 0.14,
   /** 전일 대비 배지 최소 폭 (px). 행마다 폭이 달라 들쭉날쭉해지는 것을 막는다 */
   CHANGE_BADGE_MIN_WIDTH: 64,
-} as const;
-
-/** 대시보드 차트 빈 상태 */
-export const DASHBOARD_CHART_EMPTY = {
-  /** 안내 영역 최소 높이 (px). 카드가 제목만 남아 납작해지지 않게 한다 */
-  MIN_HEIGHT: 160,
 } as const;

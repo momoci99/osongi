@@ -9,16 +9,12 @@ type DashboardManifests = {
 
 type UseDashboardManifestsReturn = {
   data: DashboardManifests | null;
-  isRefreshing: boolean;
-  handleRefresh: () => void;
 };
 
-/** daily / weekly manifest fetch + 새로고침 */
+/** daily / weekly manifest fetch */
 const useDashboardManifests = (): UseDashboardManifestsReturn => {
   const [dailyData, setDailyData] = useState<DailyDataType | null>(null);
   const [weeklyData, setWeeklyData] = useState<WeeklyManifest | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(
     function initDailyData() {
@@ -34,7 +30,7 @@ const useDashboardManifests = (): UseDashboardManifestsReturn => {
         })
         .catch((err) => console.error("Error fetching daily data:", err));
     },
-    [refreshKey],
+    [],
   );
 
   useEffect(
@@ -42,20 +38,14 @@ const useDashboardManifests = (): UseDashboardManifestsReturn => {
       fetch("/auction-stats/weekly-manifest.json")
         .then((res) => res.json())
         .then((data) => setWeeklyData(data))
-        .catch((err) => console.error("Error fetching weekly data:", err))
-        .finally(() => setIsRefreshing(false));
+        .catch((err) => console.error("Error fetching weekly data:", err));
     },
-    [refreshKey],
+    [],
   );
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    setRefreshKey((k) => k + 1);
-  };
 
   const data = dailyData && weeklyData ? { dailyData, weeklyData } : null;
 
-  return { data, isRefreshing, handleRefresh };
+  return { data };
 };
 
 export default useDashboardManifests;

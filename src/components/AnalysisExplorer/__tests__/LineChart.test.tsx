@@ -73,7 +73,7 @@ describe("buildTooltipContent", () => {
 
 describe("resolveSeriesColor", () => {
   it("역할과 대상에 따라 색을 고른다", () => {
-    expect(resolveSeriesColor({ colorKey: "2025", role: "focus" }, "year", theme)).toBe(theme.palette.primary.main);
+    expect(resolveSeriesColor({ colorKey: "2025", role: "focus" }, "year", theme)).toBe(theme.palette.chart.main);
     expect(resolveSeriesColor({ colorKey: "grade2", role: "entity" }, "grade", theme)).toBe(theme.palette.chart.grade2);
     expect(resolveSeriesColor({ colorKey: "봉화", role: "entity" }, "union", theme)).toMatch(/^#/);
   });

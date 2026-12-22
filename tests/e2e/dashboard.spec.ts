@@ -1,29 +1,25 @@
 import { test, expect } from "@playwright/test";
-import { setupCompletedOnboarding, waitForDataReady } from "./helpers";
+import { setupMyRegion, waitForDataReady } from "./helpers";
 import { TEST_IDS } from "../../src/test-ids";
 
 test.describe("대시보드", () => {
   test.beforeEach(async ({ page }) => {
-    await setupCompletedOnboarding(page);
+    await setupMyRegion(page);
   });
 
   /** 시즌 판별은 최신 데이터 날짜에 달려 있어 ?season 쿼리로 고정한다 */
-  test("시즌 외에는 페이지 타이틀과 시즌 외 안내가 렌더링된다", async ({
-    page,
-  }) => {
+  test("시즌 외에는 지난 시즌 결산을 보여준다", async ({ page }) => {
     await page.goto("/?season=off");
     await waitForDataReady(page);
-    await expect(page.getByText("송이버섯 시세 대시보드")).toBeVisible();
-    await expect(page.getByText("현재 시즌 외 기간입니다")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /\d{4}년 시즌 결산/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /등급별 시세/ })).toHaveCount(0);
   });
 
-  test("시즌 중에는 기준일 헤더가 렌더링되고 시즌 외 안내는 없다", async ({
-    page,
-  }) => {
+  test("시즌 중에는 공판일과 등급별 시세를 보여준다", async ({ page }) => {
     await page.goto("/?season=on");
     await waitForDataReady(page);
-    await expect(page.getByText(/\d{4}-\d{2}-\d{2} 기준/)).toBeVisible();
-    await expect(page.getByText("현재 시즌 외 기간입니다")).toHaveCount(0);
+    await expect(page.getByText(/\d+월 \d+일 공판/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /시즌 결산/ })).toHaveCount(0);
   });
 
   test("전체 데이터셋을 받지 않는다", async ({ page }) => {
@@ -35,21 +31,20 @@ test.describe("대시보드", () => {
     expect(requested.filter((url) => url.includes("complete-dataset"))).toEqual([]);
   });
 
-  test("등급마다 예년 범위가 함께 보인다", async ({ page }) => {
+  test("등급을 누르면 그 등급의 그래프로 바뀐다", async ({ page }) => {
     await page.goto("/?season=on");
     await waitForDataReady(page);
-    await page.getByTestId(TEST_IDS.REGION_SELECT).getByRole("combobox").click();
-    await page.getByRole("option", { name: "전국" }).click();
-    await expect(page.getByText(/^예년 .*만~.*만원$/).first()).toBeVisible();
+    const regions = page.getByTestId(TEST_IDS.REGION_SELECT);
+    await regions.getByRole("button", { name: "전국" }).click();
+    await page.getByRole("button", { name: /^혼합품/ }).click();
+    await expect(page.getByRole("img", { name: /^혼합품 이번 시즌 단가 그래프/ })).toBeVisible();
   });
 
-  test("지역 셀렉터에 설정된 지역이 표시된다", async ({ page }) => {
+  test("저장된 내 지역이 선택되어 있다", async ({ page }) => {
     await page.goto("/");
     await waitForDataReady(page);
-    await expect(page.getByText("내 지역")).toBeVisible();
-    // MUI Select의 선택된 값이 텍스트로 표시됨
     await expect(
-      page.locator(`[data-testid="${TEST_IDS.REGION_SELECT}"]`),
-    ).toBeVisible();
+      page.getByTestId(TEST_IDS.REGION_SELECT).getByRole("button", { name: "강원" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 });

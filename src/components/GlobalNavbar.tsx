@@ -69,7 +69,9 @@ const GlobalNavbar = () => {
     setIsRefreshing(false);
   };
 
-  const isActive = (path: string) => location.pathname === path;
+  /** 지역·조합 상세처럼 하위 화면에 있어도 상위 메뉴를 표시한다 */
+  const isActive = (path: string) =>
+    location.pathname === path || (path !== "/" && location.pathname.startsWith(`${path}/`));
 
   return (
     <>

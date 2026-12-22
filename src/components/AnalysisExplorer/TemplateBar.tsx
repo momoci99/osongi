@@ -1,7 +1,7 @@
-import { ButtonBase, Tooltip } from "@mui/material";
+import { Box, ButtonBase } from "@mui/material";
+import { styled } from "@mui/material/styles";
 import ScrollFade from "../common/ScrollFade";
-import { alpha, styled } from "@mui/material/styles";
-import { TEMPLATE_BAR } from "../../const/AnalysisLayout";
+import { DASHBOARD_LAYOUT } from "../../const/DashboardLayout";
 import { ANALYSIS_TEMPLATES, type AnalysisTemplateId } from "../../utils/analysisQuery/templates";
 
 type TemplateBarProps = {
@@ -12,92 +12,53 @@ type TemplateBarProps = {
 };
 
 /**
- * 카드 본체 — styled로 스타일을 한 번만 직렬화.
+ * 글자 탭 — styled로 스타일을 한 번만 직렬화.
  * 선택 표시에는 전환 효과를 두지 않는다 — 누른 즉시 바뀌어야 반응이 빠르게 느껴진다.
  */
-const TemplateCard = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== "active" })<{ active: boolean }>(
+const TemplateTab = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== "active" })<{ active: boolean }>(
   ({ theme, active }) => ({
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    justifyContent: "flex-start",
-    textAlign: "left",
-    gap: theme.spacing(0.375),
-    padding: theme.spacing(1.25, 1.5),
-    [theme.breakpoints.up("lg")]: { padding: theme.spacing(0.875, 1.5) },
-    borderRadius: 10,
-    border: "1px solid",
-    borderColor: active ? theme.palette.primary.main : theme.palette.surface.border,
-    backgroundColor: active
-      ? alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.12 : 0.06)
-      : theme.palette.surface.raised,
-    scrollSnapAlign: "start",
-    "&:hover": { borderColor: active ? theme.palette.primary.main : theme.palette.surface.borderStrong },
-    "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
-  }),
-);
-
-const CardLabel = styled("span", { shouldForwardProp: (prop) => prop !== "active" })<{ active: boolean }>(
-  ({ theme, active }) => ({
-    fontSize: "0.875rem",
+    flexShrink: 0,
+    minHeight: DASHBOARD_LAYOUT.TOUCH_HEIGHT,
+    fontFamily: "inherit",
+    fontSize: "1.25rem",
     fontWeight: 700,
-    letterSpacing: "-0.01em",
-    color: active ? theme.palette.primary.main : theme.palette.text.primary,
+    letterSpacing: "-0.02em",
+    whiteSpace: "nowrap",
+    color: active ? theme.palette.text.primary : theme.palette.text.disabled,
+    "&:hover": { color: active ? theme.palette.text.primary : theme.palette.text.secondary },
+    "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.text.primary}`, borderRadius: 4 },
   }),
 );
-
-/** 큰 화면에서는 카드를 한 줄로 줄여 차트를 끌어올린다 — 질문은 툴팁으로 */
-const CardQuestion = styled("span")(({ theme }) => ({
-  fontSize: "0.75rem",
-  lineHeight: 1.45,
-  color: theme.palette.text.secondary,
-  [theme.breakpoints.up("lg")]: { display: "none" },
-}));
 
 /**
  * 질문 템플릿 — 탐색기 상태를 한 번에 세팅하는 단축키.
- * 카드에 "질문"을 함께 보여 무엇을 답해 주는지 누르기 전에 알 수 있게 한다.
+ * 고른 템플릿이 답하는 질문을 옆에 문장으로 보여 준다. 조건을 바꾸면 직접 고른 조건으로 본다.
  */
 const TemplateBar = ({ activeId, onSelect, onPrefetch }: TemplateBarProps) => (
-  <ScrollFade
-    component="nav"
-    aria-label="질문 템플릿"
-    surface="base"
-    sx={{
-      display: "grid",
-      gridAutoFlow: { xs: "column", md: "row" },
-      gridAutoColumns: { xs: `minmax(${TEMPLATE_BAR.CARD_MIN_WIDTH}px, 1fr)`, md: "unset" },
-      gridTemplateColumns: { md: `repeat(${ANALYSIS_TEMPLATES.length}, minmax(0, 1fr))` },
-      gap: 1,
-      overflowX: { xs: "auto", md: "visible" },
-      pb: { xs: 0.5, md: 0 },
-      scrollSnapType: { xs: "x mandatory", md: "none" },
-    }}
-  >
-    {ANALYSIS_TEMPLATES.map((template) => {
-      const active = template.id === activeId;
-      return (
-        <Tooltip
+  <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", columnGap: 4 }}>
+    <ScrollFade
+      component="nav"
+      aria-label="질문 템플릿"
+      sx={{ display: "flex", gap: 3, overflowX: "auto", scrollbarWidth: "none" }}
+    >
+      {ANALYSIS_TEMPLATES.map((template) => (
+        <TemplateTab
           key={template.id}
+          active={template.id === activeId}
+          onClick={() => onSelect(template.id)}
+          onPointerEnter={() => onPrefetch?.(template.id)}
+          onFocus={() => onPrefetch?.(template.id)}
+          aria-pressed={template.id === activeId}
           title={template.question}
-          placement="bottom"
-          enterDelay={TEMPLATE_BAR.TOOLTIP_DELAY_MS}
-          describeChild
         >
-          <TemplateCard
-            active={active}
-            onClick={() => onSelect(template.id)}
-            onPointerEnter={() => onPrefetch?.(template.id)}
-            onFocus={() => onPrefetch?.(template.id)}
-            aria-pressed={active}
-          >
-            <CardLabel active={active}>{template.label}</CardLabel>
-            <CardQuestion>{template.question}</CardQuestion>
-          </TemplateCard>
-        </Tooltip>
-      );
-    })}
-  </ScrollFade>
+          {template.label}
+        </TemplateTab>
+      ))}
+    </ScrollFade>
+    <Box component="p" sx={{ m: 0, color: "text.secondary" }}>
+      {ANALYSIS_TEMPLATES.find(({ id }) => id === activeId)?.question ?? "직접 고른 조건으로 보고 있습니다."}
+    </Box>
+  </Box>
 );
 
 export default TemplateBar;

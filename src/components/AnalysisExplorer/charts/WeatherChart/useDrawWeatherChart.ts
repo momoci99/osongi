@@ -120,7 +120,7 @@ const useDrawWeatherChart = ({ model, showShiftedRain, theme }: UseDrawWeatherCh
 
         const quantityRow = g.append("g").attr("transform", `translate(0,${quantityTop})`);
         drawYAxis(quantityRow, ctx, yQuantity, tickCount.quantity, (v) => formatInteger(v), false);
-        drawBars(quantityRow, ctx, panel.days, (d) => d.quantity, yQuantity, palette.chart.weight.main);
+        drawBars(quantityRow, ctx, panel.days, (d) => d.quantity, yQuantity, palette.chart.main);
         drawRowLabel(quantityRow, ctx, "공판량 (kg)");
 
         const rainRow = g.append("g").attr("transform", `translate(0,${rainTop})`);

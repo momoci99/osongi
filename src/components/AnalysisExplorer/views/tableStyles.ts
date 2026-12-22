@@ -18,13 +18,12 @@ export const tableSx: SxProps<Theme> = {
     fontVariantNumeric: "tabular-nums",
   },
   "& thead th": {
-    bgcolor: "surface.base",
+    bgcolor: "surface.raised",
     color: "text.secondary",
-    fontWeight: 700,
-    fontSize: "0.75rem",
-    borderBottomColor: "surface.borderStrong",
+    fontWeight: 400,
+    fontSize: "0.8125rem",
   },
-  "& tbody tr:hover td": { bgcolor: "surface.overlay" },
+  "& tbody tr:hover td": { bgcolor: "surface.base" },
   "& td.numeric, & th.numeric": { textAlign: "right" },
   "& th.sticky-col, & td.sticky-col": {
     position: "sticky",
@@ -34,5 +33,5 @@ export const tableSx: SxProps<Theme> = {
     borderRight: "1px solid",
     borderRightColor: "surface.border",
   },
-  "& thead th.sticky-col": { zIndex: 3, bgcolor: "surface.base" },
+  "& thead th.sticky-col": { zIndex: 3, bgcolor: "surface.raised" },
 };

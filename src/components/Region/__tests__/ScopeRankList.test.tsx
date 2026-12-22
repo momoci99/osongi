@@ -3,101 +3,75 @@ import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { ThemeProvider } from "@mui/material/styles";
 import { theme } from "../../../theme";
-import ScopeRankList from "../ScopeRankList";
 import type { ScopeLinkItem } from "../../../types/region";
+import ScopeRankList from "../ScopeRankList";
 
-const items: ScopeLinkItem[] = [
-  {
-    name: "울진",
-    path: "/region/경북/울진",
-    region: "경북",
-    avgPricePerKg: 270000,
-    totalQuantityKg: 30000,
-  },
-  {
-    name: "봉화",
-    path: "/region/경북/봉화",
-    region: "경북",
-    avgPricePerKg: 300000,
-    totalQuantityKg: 12000,
-  },
-  {
-    name: "영천",
-    path: "/region/경북/영천",
-    region: "경북",
-    avgPricePerKg: null,
-    totalQuantityKg: null,
-  },
-];
+const item = (name: string, price: number | null, quantity: number | null): ScopeLinkItem => ({
+  name,
+  path: `/region/경북/${name}`,
+  region: "경북",
+  avgPricePerKg: price,
+  totalQuantityKg: quantity,
+});
+const items = [item("울진", 270000, 30000), item("봉화", 300000, 12000), item("영천", null, null)];
 
 const renderList = (props: Partial<Parameters<typeof ScopeRankList>[0]> = {}) =>
   render(
     <ThemeProvider theme={theme}>
       <MemoryRouter>
-        <ScopeRankList
-          title="산림조합"
-          items={items}
-          emptyMessage="조합 데이터가 없습니다."
-          {...props}
-        />
+        <ScopeRankList title="산림조합" items={items} {...props} />
       </MemoryRouter>
-    </ThemeProvider>
+    </ThemeProvider>,
   );
 
 describe("ScopeRankList", () => {
-  it("단위를 열 머리글로 한 번만 선언한다", () => {
+  it("거래가 있는 조합만 순위와 함께 표에 싣는다", () => {
     renderList();
 
-    const nav = within(screen.getByRole("navigation", { name: "산림조합" }));
-    expect(nav.getByText("원/kg")).toBeInTheDocument();
-    expect(nav.getByText("톤")).toBeInTheDocument();
-    expect(nav.getByText("공판량 비중")).toBeInTheDocument();
+    const rows = within(screen.getByRole("table")).getAllByRole("rowheader");
+    expect(rows.map((row) => row.textContent)).toEqual(["1울진", "2봉화"]);
+    expect(rows[0].closest("tr")).toHaveTextContent("30.0톤270,000원");
   });
 
-  it("집계가 있는 행에만 순위를 매긴다", () => {
+  it("거래가 없는 조합도 링크는 남긴다", () => {
     renderList();
 
-    const rows = screen.getAllByRole("link");
-    expect(rows[0]).toHaveTextContent("1울진");
-    expect(rows[1]).toHaveTextContent("2봉화");
-    /** 집계 없는 조합은 순위 자리를 비운다 */
-    expect(rows[2]).toHaveTextContent("–영천");
-    expect(rows[2]).toHaveTextContent("집계 없음");
+    expect(screen.getByText("이번 시즌 거래 없음")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "영천" })).toHaveAttribute("href", "/region/경북/영천");
   });
 
-  it("톤 값은 숫자만 남기고 단위를 반복하지 않는다", () => {
-    renderList();
+  it("모두 거래가 없으면 표 없이 링크만 보여준다", () => {
+    renderList({ items: items.slice(2) });
 
-    expect(screen.getByText("30.0")).toBeInTheDocument();
-    expect(screen.getByText("270,000")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "영천" })).toBeInTheDocument();
   });
 
-  it("기준 단가를 주면 차이 배지를 붙인다", () => {
-    renderList({ compareToPricePerKg: 300000 });
+  it("기준 단가를 주면 차이를 부호와 함께 쓰고, 1% 미만은 비슷함으로 묶는다", () => {
+    renderList({ compareTo: { name: "봉화", priceWon: 300000 } });
 
-    /** 울진 270,000원은 기준 대비 10% 낮다 */
-    expect(screen.getByText("10%", { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "봉화 대비" })).toBeInTheDocument();
+    expect(screen.getByText("▼ 10.0%")).toBeInTheDocument();
+    expect(screen.getByText("비슷함")).toBeInTheDocument();
   });
 
-  it("항목이 없으면 빈 메시지를 보여준다", () => {
-    renderList({ items: [] });
+  it("막대는 정렬 기준 값을 0부터 그린다", () => {
+    const { rerender } = renderList();
+    expect(screen.getAllByTestId("rank-bar")[1]).toHaveStyle({ width: "40%" });
 
-    expect(screen.getByText("조합 데이터가 없습니다.")).toBeInTheDocument();
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    rerender(
+      <ThemeProvider theme={theme}>
+        <MemoryRouter>
+          <ScopeRankList title="산림조합" items={items} metric="price" />
+        </MemoryRouter>
+      </ThemeProvider>,
+    );
+    expect(screen.getAllByTestId("rank-bar")[0]).toHaveStyle({ width: "90%" });
   });
 
-  it("단가순에서는 막대 열 제목이 단가 기준으로 바뀐다", () => {
-    renderList({ metric: "price" });
-
-    const nav = within(screen.getByRole("navigation", { name: "산림조합" }));
-    expect(nav.getByText("단가 (목록 최저~최고)")).toBeInTheDocument();
-    expect(nav.queryByText("공판량 비중")).not.toBeInTheDocument();
-  });
-
-  it("showRegion 을 켜면 지역명을 함께 노출한다", () => {
+  it("showRegion 을 켜면 지역명을 함께 쓴다", () => {
     renderList({ showRegion: true });
 
-    expect(screen.getByText("조합 · 지역")).toBeInTheDocument();
-    expect(screen.getAllByText("경북").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("경북")).toHaveLength(2);
   });
 });

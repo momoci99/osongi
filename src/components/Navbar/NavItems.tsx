@@ -20,7 +20,7 @@ const NavItems = ({ items, isActive }: NavItemsProps) => {
           onClick={() => navigate(item.path)}
           sx={{
             color: isActive(item.path)
-              ? theme.palette.primary.main
+              ? theme.palette.text.primary
               : theme.palette.text.secondary,
             fontWeight: isActive(item.path) ? 600 : 400,
             fontSize: "0.875rem",

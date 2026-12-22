@@ -1,6 +1,9 @@
 import { Box, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
+/** 필터가 결과 위로 쌓이는 폭에서 선택 버튼이 화면 끝까지 늘어나지 않게 한다 (px) */
+const SIDEBAR_CONTROL_MAX_WIDTH = 560;
+
 type SidebarSectionProps = {
   title: string;
   children: ReactNode;
@@ -12,24 +15,21 @@ const SidebarSection = ({ title, children }: SidebarSectionProps) => (
     component="section"
     aria-label={title}
     sx={{
-      px: 2,
-      py: 1.75,
-      "& + &": { borderTop: "1px solid", borderColor: "surface.border" },
+      pb: 2.5,
+      "& + &": { pt: 2.5, borderTop: 1, borderColor: "surface.border" },
     }}
   >
     <Typography
       component="h3"
       sx={{
-        fontSize: "0.6875rem",
+        fontSize: "0.9375rem",
         fontWeight: 700,
-        letterSpacing: "0.04em",
-        color: "text.disabled",
-        mb: 1.25,
+        mb: 1.5,
       }}
     >
       {title}
     </Typography>
-    <Box sx={{ display: "grid", gap: 1.5 }}>{children}</Box>
+    <Box sx={{ display: "grid", gap: 1.5, maxWidth: SIDEBAR_CONTROL_MAX_WIDTH }}>{children}</Box>
   </Box>
 );
 

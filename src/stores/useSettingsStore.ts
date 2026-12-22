@@ -18,8 +18,6 @@ interface SettingsState {
   /** null 은 전국 */
   setMyRegion: (region: RegionType | null) => void;
   setMyUnion: (union: string | null) => void;
-  hasCompletedOnboarding: boolean;
-  completeOnboarding: () => void;
 
   // 디스플레이 모드 (기본 / 큰글씨)
   displayMode: DisplayMode;
@@ -42,8 +40,6 @@ export const useSettingsStore = create<SettingsState>()(
       myUnion: null,
       setMyRegion: (region) => set({ myRegion: region, myUnion: null }),
       setMyUnion: (union) => set({ myUnion: union }),
-      hasCompletedOnboarding: false,
-      completeOnboarding: () => set({ hasCompletedOnboarding: true }),
 
       // 디스플레이 모드
       displayMode: "default",

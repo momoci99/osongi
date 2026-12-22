@@ -26,12 +26,12 @@ export const relationPointStyle = (
   theme: Theme,
 ): { color: string; opacity: number } => {
   if (query.groupBy === "year" && point.year !== latestYear) {
-    return { color: theme.palette.text.secondary, opacity: RELATION_CHART.CONTEXT_OPACITY };
+    return { color: theme.palette.chart.main, opacity: RELATION_CHART.CONTEXT_OPACITY };
   }
   if (query.groupBy === "region") {
     return { color: regionColor(point.region), opacity: RELATION_CHART.POINT_OPACITY };
   }
-  return { color: theme.palette.primary.main, opacity: RELATION_CHART.POINT_OPACITY };
+  return { color: theme.palette.chart.main, opacity: RELATION_CHART.POINT_OPACITY };
 };
 
 /** 공판량과 단가 관계 산점도 렌더링 */

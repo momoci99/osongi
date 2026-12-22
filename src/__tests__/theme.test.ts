@@ -59,14 +59,26 @@ describe("createAppTheme", () => {
 
     it.each(["light", "dark"] as const)("%s 등급·역할 색이 카드 위에서 3:1을 넘는다", (mode) => {
       const { chart, surface } = createAppTheme(mode).palette;
-      const marks = [...GRADE_KEYS.map((key) => chart[key]), chart.weight.main, chart.price.main];
+      const marks = [...GRADE_KEYS.map((key) => chart[key]), chart.main];
 
       for (const color of marks) expect(contrast(color, surface.raised)).toBeGreaterThan(3);
     });
+  });
 
-    it.each(["light", "dark"] as const)("%s 단가 색은 어떤 등급 색과도 같지 않다", (mode) => {
-      const { chart } = createAppTheme(mode).palette;
-      expect(GRADE_KEYS.map((key) => chart[key])).not.toContain(chart.price.main);
+  describe("증감 색", () => {
+    it.each(["light", "dark"] as const)("%s 상승은 붉고 하락은 푸르며 글자로 읽힌다", (mode) => {
+      const { chart, surface } = createAppTheme(mode).palette;
+      const channels = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+      const [upRed, , upBlue] = channels(chart.up);
+      const [downRed, , downBlue] = channels(chart.down);
+
+      expect(upRed).toBeGreaterThan(upBlue);
+      expect(downBlue).toBeGreaterThan(downRed);
+      for (const color of [chart.up, chart.down]) {
+        for (const background of [surface.raised, mode === "light" ? surface.base : surface.overlay]) {
+          expect(contrast(color, background)).toBeGreaterThan(4.5);
+        }
+      }
     });
   });
 
@@ -79,11 +91,20 @@ describe("createAppTheme", () => {
     });
   });
 
-  describe("브랜드 색", () => {
-    it("초록 위 글자가 읽힌다", () => {
+  describe("강조 색", () => {
+    it("대표색은 글자로도, 그 위에 얹은 글자로도 읽힌다", () => {
       for (const mode of ["light", "dark"] as const) {
-        const { primary } = createAppTheme(mode).palette;
+        const { primary, surface } = createAppTheme(mode).palette;
+        expect(contrast(primary.main, surface.raised)).toBeGreaterThan(4.5);
         expect(contrast(primary.contrastText, primary.main)).toBeGreaterThan(4.5);
+      }
+    });
+
+    it("크기 단계 색은 바탕에서 한 방향으로만 멀어진다", () => {
+      for (const mode of ["light", "dark"] as const) {
+        const { chart, surface } = createAppTheme(mode).palette;
+        const steps = chart.ramp.map((color) => contrast(color, surface.raised));
+        expect(steps).toEqual([...steps].sort((a, b) => a - b));
       }
     });
 

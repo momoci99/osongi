@@ -20,16 +20,3 @@ export const PRICE_INSIGHT = {
   /** 이보다 적게 거래된 등급은 참고용임을 알린다 (kg) */
   LOW_VOLUME_KG: 1,
 } as const;
-
-/** 등급별 시세 행의 그림 크기 (px) */
-export const TODAY_PRICE_LAYOUT = {
-  GRAPHIC_HEIGHT: 32,
-  SPARK_PADDING: 4,
-  DOT_SIZE: 8,
-  LINE_WIDTH: 2,
-  BAND_HEIGHT: 8,
-  MEDIAN_HEIGHT: 16,
-  RANGE_DOT_RADIUS: 6,
-  /** 범위 막대 오른쪽 끝의 점이 잘리지 않게 두는 여유 비율 */
-  RANGE_HEADROOM: 1.06,
-} as const;

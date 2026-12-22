@@ -80,7 +80,6 @@ const LineChart = ({ query, result, comparison = null }: LineChartProps) => {
           flexWrap: "wrap",
           columnGap: 2,
           rowGap: 0.75,
-          px: { xs: 1.75, sm: 2.25 },
           pt: 1,
         }}
       >

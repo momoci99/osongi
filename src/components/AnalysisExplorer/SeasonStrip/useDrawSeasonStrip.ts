@@ -116,7 +116,7 @@ const useDrawSeasonStrip = ({
         .attr("y", 0)
         .attr("height", PLOT_HEIGHT)
         .attr("rx", 2)
-        .attr("fill", theme.palette.primary.main)
+        .attr("fill", theme.palette.chart.main)
         .attr("fill-opacity", SEASON_STRIP.RANGE_FILL_OPACITY)
         .style("display", "none");
 
@@ -130,7 +130,7 @@ const useDrawSeasonStrip = ({
         .attr("y", ([, quantity]) => PLOT_HEIGHT - 1 - y(quantity))
         .attr("width", Math.max(dayWidth - SEASON_STRIP.BAR_GAP, SEASON_STRIP.MIN_BAR_WIDTH))
         .attr("height", ([, quantity]) => y(quantity))
-        .attr("fill", theme.palette.primary.main);
+        .attr("fill", theme.palette.chart.main);
 
       svg
         .append("g")
@@ -178,7 +178,7 @@ const useDrawSeasonStrip = ({
         });
 
       brushGroup.call(brush);
-      brushGroup.select(".selection").attr("fill", theme.palette.primary.main).attr("stroke", "none");
+      brushGroup.select(".selection").attr("fill", theme.palette.chart.main).attr("stroke", "none");
       brushGroup
         .on("mousemove.readout", function showReadout(event: MouseEvent) {
           const [px] = d3.pointer(event, svgEl);

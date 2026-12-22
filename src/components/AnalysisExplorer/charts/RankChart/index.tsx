@@ -35,7 +35,7 @@ const RankChart = ({ query, items, showChange }: RankChartProps) => {
   });
 
   return (
-    <Box sx={{ px: { xs: 1.75, sm: 2.25 }, pb: 1 }}>
+    <Box sx={{ pb: 1 }}>
       <Box ref={containerRef} sx={{ width: "100%" }}>
         <svg
           ref={svgRef}

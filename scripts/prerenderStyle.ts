@@ -2,12 +2,12 @@
  * 프리렌더 본문 전용 스타일.
  *
  * 클라이언트 렌더가 시작되면 교체되는 화면이지만, 크롤러가 보는 유일한 화면이고
- * 사용자에게도 첫 페인트로 노출되므로 솔숲 토큰(src/theme.ts)을 그대로 따른다.
+ * 사용자에게도 첫 페인트로 노출되므로 색 토큰(src/theme.ts)을 그대로 따른다.
  */
 export const PRERENDER_STYLE = `
-:root{--pr-bg:#F1F5F2;--pr-paper:#FFFFFF;--pr-border:#DAE3DD;--pr-fg:#14201B;--pr-muted:#55655D;--pr-primary:#0F6B45}
-@media (prefers-color-scheme:dark){:root{--pr-bg:#0B1210;--pr-paper:#141E1B;--pr-border:#32433D;--pr-fg:#F6F2E9;--pr-muted:#A2B0A9;--pr-primary:#52CC93}}
-body{margin:0;background:var(--pr-bg);color:var(--pr-fg);font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+:root{--pr-bg:#F5F5F6;--pr-paper:#FFFFFF;--pr-border:#E3E4E6;--pr-fg:#17181A;--pr-muted:#5C6066;--pr-primary:#0F6B45}
+@media (prefers-color-scheme:dark){:root{--pr-bg:#0E0F10;--pr-paper:#17181A;--pr-border:#383B3F;--pr-fg:#F2F3F4;--pr-muted:#A6AAB0;--pr-primary:#52CC93}}
+body{margin:0;background:var(--pr-bg);color:var(--pr-fg);font-family:"Pretendard Variable","Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 .prerender{max-width:1152px;margin:0 auto;padding:24px 16px 48px}
 .prerender h1{font-size:1.75rem;font-weight:700;letter-spacing:-0.01em;margin:0 0 4px}
 .prerender h2{font-size:1rem;font-weight:700;margin:32px 0 12px}
