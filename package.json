@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "generate-stats": "tsx scripts/generate-stats.ts",
+    "generate-stats": "tsx scripts/generate-stats.ts && tsx scripts/generate-price-context.ts",
     "generate-complete-dataset": "tsx scripts/generate-complete-dataset.ts",
     "get-raw-data": "playwright test --config=playwright.collect.config.ts",
     "collect-data": "playwright test --config=playwright.collect.config.ts",

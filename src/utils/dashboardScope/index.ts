@@ -1,4 +1,5 @@
 import { REGION_UNION_MAP } from "../../const/Common";
+import { PRICE_CONTEXT } from "../../const/PriceContext";
 import type { WeeklyManifest } from "../../types/data";
 import { sortGradeKeys } from "../chartUtils";
 import dayOverDay from "./dayOverDay";
@@ -42,6 +43,7 @@ export const resolveDashboardScope = ({
     return {
       kind: "national",
       label: "전국",
+      contextKey: PRICE_CONTEXT.NATIONAL_KEY,
       gradeRows: byGradeOrder(latestDaily.gradeBreakdown),
       weekly: weekly.weeklyData,
       dayComparison: latestDaily.previousDayComparison,
@@ -57,6 +59,7 @@ export const resolveDashboardScope = ({
     return {
       kind: "union",
       label: `${myUnion} 조합`,
+      contextKey: myUnion,
       gradeRows: rows,
       weekly: unionWeekly,
       dayComparison: dayOverDay(unionWeekly, latestDate),
@@ -71,6 +74,7 @@ export const resolveDashboardScope = ({
   return {
     kind: "region",
     label: myRegion,
+    contextKey: myRegion,
     gradeRows: rows,
     weekly: regionWeekly,
     dayComparison: dayOverDay(regionWeekly, latestDate),

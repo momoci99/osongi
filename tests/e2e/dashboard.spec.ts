@@ -35,6 +35,14 @@ test.describe("대시보드", () => {
     expect(requested.filter((url) => url.includes("complete-dataset"))).toEqual([]);
   });
 
+  test("등급마다 예년 범위가 함께 보인다", async ({ page }) => {
+    await page.goto("/?season=on");
+    await waitForDataReady(page);
+    await page.getByTestId(TEST_IDS.REGION_SELECT).getByRole("combobox").click();
+    await page.getByRole("option", { name: "전국" }).click();
+    await expect(page.getByText(/^예년 .*만~.*만원$/).first()).toBeVisible();
+  });
+
   test("지역 셀렉터에 설정된 지역이 표시된다", async ({ page }) => {
     await page.goto("/");
     await waitForDataReady(page);

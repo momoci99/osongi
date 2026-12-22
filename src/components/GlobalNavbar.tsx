@@ -116,14 +116,17 @@ const GlobalNavbar = () => {
             onRefresh={handleRefresh}
           />
 
-          {/* GitHub 저장소 링크 */}
+          {/* GitHub 저장소 링크. 좁은 화면은 큰글씨 모드에서 아이콘이 넘쳐 푸터 링크로 대신한다 */}
           <Tooltip title="GitHub 저장소">
             <IconButton
               component="a"
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              sx={{ color: theme.palette.text.primary }}
+              sx={{
+                color: theme.palette.text.primary,
+                display: { xs: "none", sm: "inline-flex" },
+              }}
             >
               <GitHubIcon />
             </IconButton>

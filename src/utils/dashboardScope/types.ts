@@ -22,6 +22,8 @@ export type DashboardScope = {
   kind: "national" | "region" | "union";
   /** 제목에 붙이는 범위 이름 (예: "전국", "경북", "봉화 조합") */
   label: string;
+  /** 가격 맥락 매니페스트에서 이 범위를 찾는 키 */
+  contextKey: string;
   gradeRows: GradeRow[];
   weekly: WeeklyPriceDatum[];
   dayComparison: DayComparison;

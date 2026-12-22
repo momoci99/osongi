@@ -16,9 +16,6 @@ export const AUCTION_SEASON = {
 /** 2013~2026 시즌 첫 공판일의 범위 (가장 이른 해 2014, 가장 늦은 해 2025) */
 export const FIRST_AUCTION_RANGE_LABEL = "9월 1일~22일";
 
-/** 막대 hover 시 불투명도 */
-export const BAR_HOVER_OPACITY = 0.8;
-
 /** 연간 추이에서 최신 시즌이 아닌 막대의 불투명도 */
 export const PAST_SEASON_BAR_OPACITY = 0.42;
 
@@ -57,26 +54,26 @@ export const CHART_MARGINS = {
 export const FONT_SIZES = {
   MOBILE: {
     TITLE: "12px",
-    AXIS: "8px",
-    LEGEND: "10px",
+    AXIS: "11px",
+    LEGEND: "12px",
     MESSAGE: "14px",
   },
   DESKTOP: {
     TITLE: "14px",
-    AXIS: "10px",
+    AXIS: "12px",
     LEGEND: "12px",
     MESSAGE: "16px",
   },
   LARGE: {
     MOBILE: {
       TITLE: "14px",
-      AXIS: "10px",
-      LEGEND: "12px",
+      AXIS: "13px",
+      LEGEND: "14px",
       MESSAGE: "16px",
     },
     DESKTOP: {
       TITLE: "16px",
-      AXIS: "12px",
+      AXIS: "14px",
       LEGEND: "14px",
       MESSAGE: "18px",
     },
