@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material/styles";
+import { MemoryRouter } from "react-router";
 import { theme } from "../../../../theme";
 import type { PriceContextManifest } from "../../../../types/priceContext";
 import type { DashboardScope } from "../../../../utils/dashboardScope";
@@ -24,6 +25,17 @@ const scope: DashboardScope = {
   ],
   dayComparison: null,
   kpis: [{ title: "전국 총 판매량", content: "20.09", suffix: "kg" }],
+  peers: [
+    { union: "양양", region: "강원", rows: [{ gradeKey: "grade3Stopped", quantityKg: 12, unitPriceWon: 750000 }] },
+    {
+      union: "봉화",
+      region: "경북",
+      rows: [
+        { gradeKey: "grade1", quantityKg: 0.09, unitPriceWon: 1200000.4 },
+        { gradeKey: "grade3Stopped", quantityKg: 8, unitPriceWon: 625000 },
+      ],
+    },
+  ],
 };
 
 const context: PriceContextManifest = {
@@ -43,9 +55,9 @@ const context: PriceContextManifest = {
 
 const renderToday = (props: Partial<Parameters<typeof TodayPrice>[0]> = {}) =>
   render(
-    <ThemeProvider theme={theme}>
+    <MemoryRouter><ThemeProvider theme={theme}>
       <TodayPrice scope={scope} latestDate={LATEST} context={context} {...props} />
-    </ThemeProvider>,
+    </ThemeProvider></MemoryRouter>,
   );
 
 const gradeButton = (name: RegExp) => screen.getByRole("button", { name });
@@ -78,17 +90,28 @@ describe("TodayPrice", () => {
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
   });
 
+  it("조합 비교도 고른 등급을 따라 바뀐다", async () => {
+    renderToday();
+    expect(screen.getByText(/봉화 조합 한 곳뿐/)).toBeInTheDocument();
+    await userEvent.click(gradeButton(/^3등품/));
+    expect(screen.getByRole("heading", { name: "조합별 3등품 생장정지품 시세" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      expect.stringMatching(/^양양강원/),
+      expect.stringMatching(/^봉화경북/),
+    ]);
+  });
+
   it("고른 등급이 새 범위에 없으면 가장 높은 등급으로 돌아간다", async () => {
     const { rerender } = renderToday();
     await userEvent.click(gradeButton(/^3등품/));
     rerender(
-      <ThemeProvider theme={theme}>
+      <MemoryRouter><ThemeProvider theme={theme}>
         <TodayPrice
           scope={{ ...scope, gradeRows: scope.gradeRows.slice(0, 1) }}
           latestDate={LATEST}
           context={context}
         />
-      </ThemeProvider>,
+      </ThemeProvider></MemoryRouter>,
     );
     expect(gradeButton(/^1등품/)).toHaveAttribute("aria-pressed", "true");
   });

@@ -4,11 +4,13 @@ import { DASHBOARD_LAYOUT } from "../../../const/DashboardLayout";
 import type { PriceContextManifest } from "../../../types/priceContext";
 import type { DashboardScope } from "../../../utils/dashboardScope";
 import { buildGradeInsights } from "../../../utils/priceContext/priceInsight";
+import { buildUnionPrices } from "../../../utils/unionPrices";
 import FactList from "../../common/FactList";
 import GradeDetail from "./GradeDetail";
 import gradeLabel from "./gradeLabel";
 import GradeList from "./GradeList";
 import RecentTrades from "./RecentTrades";
+import UnionPrices from "./UnionPrices";
 
 type TodayPriceProps = {
   scope: DashboardScope;
@@ -19,9 +21,12 @@ type TodayPriceProps = {
 
 /** 상세를 먼저 읽는 좁은 화면과, 목록을 왼쪽에 두는 넓은 화면 */
 const AREAS = {
-  xs: '"detail" "list" "recent" "facts"',
-  md: '"list detail" "facts recent"',
+  xs: '"detail" "list" "unions" "recent" "facts"',
+  md: '"list detail" "facts unions" "recent unions"',
 } as const;
+
+/** 조합 비교가 길어도 왼쪽 표 사이가 벌어지지 않게 남는 높이를 마지막 행에 준다 */
+const ROWS = { md: "auto auto 1fr" } as const;
 
 /** 등급을 고르면 그 등급의 단가와 시즌 흐름을 크게 보여주는 첫 화면 */
 const TodayPrice = ({ scope, latestDate, context }: TodayPriceProps) => {
@@ -49,6 +54,13 @@ const TodayPrice = ({ scope, latestDate, context }: TodayPriceProps) => {
   /** 지역을 바꿔 고른 등급이 사라지면 가장 높은 등급으로 돌아간다 */
   const selected = insights.find(({ gradeKey }) => gradeKey === pickedKey) ?? insights[0];
   const { main, qualifier } = gradeLabel(selected.gradeKey);
+  const gradeName = qualifier ? `${main} ${qualifier}` : main;
+  const unionPrices = buildUnionPrices({
+    peers: scope.peers,
+    gradeKey: selected.gradeKey,
+    latestDate,
+    context,
+  });
   /** 화면 위에 이미 범위 이름이 있어 요약에서는 뺀다 */
   const facts = scope.kpis.map((kpi) => ({ ...kpi, title: kpi.title.replace(`${scope.label} `, "") }));
 
@@ -58,6 +70,7 @@ const TodayPrice = ({ scope, latestDate, context }: TodayPriceProps) => {
         display: "grid",
         gridTemplateColumns: { xs: "minmax(0, 1fr)", md: DASHBOARD_LAYOUT.COLUMNS },
         gridTemplateAreas: AREAS,
+        gridTemplateRows: ROWS,
         columnGap: { md: 8 },
         rowGap: { xs: 3, md: 6 },
       }}
@@ -71,10 +84,18 @@ const TodayPrice = ({ scope, latestDate, context }: TodayPriceProps) => {
         </Typography>
         <GradeList insights={insights} selectedKey={selected.gradeKey} onSelect={setPickedKey} />
       </Box>
+      <Box component="section" sx={{ gridArea: "unions", minWidth: 0 }}>
+        <UnionPrices
+          prices={unionPrices}
+          gradeName={gradeName}
+          showRegion={scope.kind === "national"}
+          myUnion={scope.kind === "union" ? scope.contextKey : null}
+        />
+      </Box>
       <Box sx={{ gridArea: "recent", minWidth: 0 }}>
         <RecentTrades
           trades={scope.weekly.filter(({ gradeKey }) => gradeKey === selected.gradeKey)}
-          gradeName={qualifier ? `${main} ${qualifier}` : main}
+          gradeName={gradeName}
         />
       </Box>
       <Box component="section" sx={{ gridArea: "facts", minWidth: 0 }}>

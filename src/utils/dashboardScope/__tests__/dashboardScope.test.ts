@@ -56,6 +56,17 @@ const weekly: WeeklyManifest = {
 const resolve = (myRegion: "경북" | "강원" | null, myUnion: string | null = null) =>
   resolveDashboardScope({ latestDaily, latestDate: LATEST, weekly, myRegion, myUnion });
 
+describe("견줄 조합", () => {
+  const peerNames = (...args: Parameters<typeof resolve>) =>
+    resolve(...args).peers.map(({ union }) => union);
+
+  it("전국은 거래된 모든 조합, 조합을 고르면 같은 지역 조합을 담는다", () => {
+    expect(peerNames(null)).toEqual(["봉화", "울진"]);
+    expect(peerNames("경북", "봉화")).toEqual(["봉화", "울진"]);
+    expect(peerNames("강원")).toEqual([]);
+  });
+});
+
 describe("resolveDashboardScope", () => {
   it("지역을 고르지 않으면 전국 데이터와 전국 카드를 쓴다", () => {
     const scope = resolve(null);
