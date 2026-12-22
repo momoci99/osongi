@@ -70,6 +70,23 @@ describe("createAppTheme", () => {
     });
   });
 
+  describe("증감 색", () => {
+    it.each(["light", "dark"] as const)("%s 상승은 붉고 하락은 푸르며 글자로 읽힌다", (mode) => {
+      const { chart, surface } = createAppTheme(mode).palette;
+      const channels = (hex: string) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+      const [upRed, , upBlue] = channels(chart.up);
+      const [downRed, , downBlue] = channels(chart.down);
+
+      expect(upRed).toBeGreaterThan(upBlue);
+      expect(downBlue).toBeGreaterThan(downRed);
+      for (const color of [chart.up, chart.down]) {
+        for (const background of [surface.raised, mode === "light" ? surface.base : surface.overlay]) {
+          expect(contrast(color, background)).toBeGreaterThan(4.5);
+        }
+      }
+    });
+  });
+
   describe("본문 대비", () => {
     it.each(["light", "dark"] as const)("%s 본문이 AA를 넘는다", (mode) => {
       const { surface, text } = createAppTheme(mode).palette;

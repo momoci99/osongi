@@ -47,36 +47,33 @@ type ChartPalette = {
 };
 
 /**
- * 솔숲 색상 토큰.
+ * 색상 토큰.
  *
- * 이전 팔레트는 바닥·카드·테두리·보조 글자가 모두 갈색이라, 그 위에 올린
- * 초록·파랑 데이터가 보색 위에서 탁해 보였다. 송이가 나는 솔숲에서 색을 다시 가져온다.
- *
- * 1. 표면은 솔잎 그늘(H160 부근)의 저채도 녹색. 데이터 색이 갈색에 물들지 않는다.
- * 2. 본문은 송이 속살의 아이보리. 표면과 온도 차가 나서 숫자가 먼저 읽힌다.
- * 3. 물량은 솔 초록, 단가는 송이색으로 역할을 고정한다. 단가가 파랑이던 때는
- *    2등품 파랑과 같은 색이라 의미가 겹쳤다.
+ * 1. 표면·테두리·글자는 무채색이다. 초록 기운을 깔았던 솔숲 팔레트는 화면 전체가
+ *    물든 듯 보여 걷어냈다. 색은 뜻이 있는 자리에만 쓴다.
+ * 2. 증감은 국내 주식 시세처럼 상승 빨강, 하락 파랑이다.
+ * 3. 분석 차트에서 물량은 초록, 단가는 송이색으로 역할을 고정한다.
  * 4. 등급 색은 색조와 함께 명도도 벌린다. 2등품 파랑과 3등품(개산품) 보라는
  *    명도가 비슷하면 적록색약에서 같은 색으로 보인다.
  *
  * accent(송이 갓 적갈색)는 경북 지역색(H28)과 겹치지 않게 H16 부근에 둔다.
  */
-const PINE_FOREST = {
+const COLOR_TOKENS = {
   light: {
     /** 라이트에서는 카드가 바닥보다 밝아야 떠 보인다 */
-    base: "#F1F5F2",
+    base: "#F5F5F6",
     raised: "#FFFFFF",
     overlay: "#FFFFFF",
-    border: "#DAE3DD",
-    borderStrong: "#BBC8C0",
-    foreground: "#14201B",
-    muted: "#55655D",
-    subtle: "#7A8981",
+    border: "#E3E4E6",
+    borderStrong: "#C4C7CB",
+    foreground: "#17181A",
+    muted: "#5C6066",
+    subtle: "#82868C",
     primary: "#0F6B45",
     primaryDim: "#0A4F33",
     accent: "#A7401B",
-    up: "#A86400",
-    down: "#087E9B",
+    up: "#D0281C",
+    down: "#1D64D8",
     weightLight: "#7CC7A2",
     weightDark: "#0A4F33",
     price: "#6B4226",
@@ -90,19 +87,19 @@ const PINE_FOREST = {
     mixedGrade: "#7D8983",
   },
   dark: {
-    base: "#0B1210",
-    raised: "#141E1B",
-    overlay: "#1E2B27",
-    border: "#32433D",
-    borderStrong: "#4A5F57",
-    foreground: "#F6F2E9",
-    muted: "#A2B0A9",
-    subtle: "#74857D",
+    base: "#0E0F10",
+    raised: "#17181A",
+    overlay: "#232528",
+    border: "#383B3F",
+    borderStrong: "#565A60",
+    foreground: "#F2F3F4",
+    muted: "#A6AAB0",
+    subtle: "#7B8087",
     primary: "#52CC93",
     primaryDim: "#2B8A60",
     accent: "#E07A52",
-    up: "#FFC650",
-    down: "#4BCFEA",
+    up: "#FF6B62",
+    down: "#5B9DFF",
     weightLight: "#93E3BD",
     weightDark: "#2B8A60",
     price: "#F2DFC0",
@@ -120,6 +117,7 @@ const PINE_FOREST = {
 /** 공통 타이포그래피 설정 */
 const commonTypography = {
   fontFamily: [
+    '"Pretendard Variable"',
     '"Pretendard"',
     '"Noto Sans KR"',
     "-apple-system",
@@ -147,7 +145,7 @@ const commonTypography = {
 
 /** 차트 역할 색 — 물량은 솔 초록, 단가는 송이색 */
 const chartPalette = (
-  tokens: (typeof PINE_FOREST)["light" | "dark"],
+  tokens: (typeof COLOR_TOKENS)["light" | "dark"],
   isLight: boolean
 ): ChartPalette => ({
   weight: {
@@ -177,7 +175,7 @@ const chartPalette = (
 /** 테마 생성 함수 */
 export const createAppTheme = (mode: PaletteMode) => {
   const isLight = mode === "light";
-  const tokens = isLight ? PINE_FOREST.light : PINE_FOREST.dark;
+  const tokens = isLight ? COLOR_TOKENS.light : COLOR_TOKENS.dark;
 
   return createTheme({
     palette: {

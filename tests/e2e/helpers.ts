@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { TEST_IDS } from "../../src/test-ids";
 
-/** 온보딩을 완료한 상태로 localStorage를 설정 */
-export const setupCompletedOnboarding = async (
+/** 내 지역을 고른 상태로 localStorage를 설정 */
+export const setupMyRegion = async (
   page: Page,
   region: "강원" | "경북" | "경남" = "강원",
 ) => {
@@ -13,7 +13,6 @@ export const setupCompletedOnboarding = async (
           themeMode: "dark",
           myRegion: region,
           myUnion: null,
-          hasCompletedOnboarding: true,
           displayMode: "default",
         },
         version: 0,

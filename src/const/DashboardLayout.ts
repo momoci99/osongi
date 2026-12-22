@@ -1,0 +1,42 @@
+/** 대시보드 두 단 배치. 왼쪽은 고르는 목록, 오른쪽은 고른 것의 상세 */
+export const DASHBOARD_LAYOUT = {
+  COLUMNS: "minmax(0, 5fr) minmax(0, 8fr)",
+  /** 손가락으로 누르는 요소의 최소 높이 (px) */
+  TOUCH_HEIGHT: 44,
+} as const;
+
+/** 시즌 단가 그래프 */
+export const PRICE_HISTORY_CHART = {
+  HEIGHT: { MOBILE: 184, DESKTOP: 320 },
+  /** 오른쪽 여백에는 예년 범위 막대가 들어간다 */
+  MARGIN: { top: 28, right: 72, bottom: 28, left: 44 },
+  Y_TICKS: 4,
+  X_TICKS: { MOBILE: 4, DESKTOP: 6 },
+  /** 이 폭부터 데스크톱 눈금 수를 쓴다 (px) */
+  WIDE_FROM: 520,
+  LINE_WIDTH: 2,
+  TODAY_RADIUS: 5,
+  FOCUS_RADIUS: 4,
+  /** 예년 범위 막대의 위치와 폭 (그래프 오른쪽 끝 기준 px) */
+  NORMAL_OFFSET: 24,
+  NORMAL_WIDTH: 10,
+  NORMAL_LABEL_GAP: 7,
+  /** 최고·최저 글자가 겹치지 않는 최소 간격 (px) */
+  NORMAL_LABEL_MIN_GAP: 16,
+  /** 읽는 날짜의 글자가 넘치지 않게 정렬을 바꾸는 가장자리 폭 (px) */
+  READOUT_EDGE: 90,
+} as const;
+
+/** 연도별 막대 그래프 */
+export const YEAR_COLUMNS_CHART = {
+  HEIGHT: { MOBILE: 220, DESKTOP: 320 },
+  MARGIN: { top: 28, right: 0, bottom: 28, left: 0 },
+  BAND_PADDING: 0.28,
+  BAR_RADIUS: 3,
+  LABEL_GAP: 8,
+} as const;
+
+/** 축 글자 크기. rem 이라 큰글씨 모드에서 함께 커진다 */
+export const CHART_LABEL_SIZE = "0.75rem";
+/** 축 글자를 축에서 띄우는 거리 (px) */
+export const CHART_LABEL_OFFSET = 20;

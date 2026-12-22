@@ -45,7 +45,7 @@ const DataDateBadge = ({ latestDataDate }: DataDateBadgeProps) => {
             width: 6,
             height: 6,
             borderRadius: "50%",
-            bgcolor: theme.palette.primary.main,
+            bgcolor: theme.palette.text.secondary,
           }}
         />
         기준 {label}

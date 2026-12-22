@@ -60,7 +60,7 @@ const MobileDrawer = ({
               mx: 1,
               borderRadius: "0.5rem",
               "&.Mui-selected": {
-                bgcolor: `${theme.palette.primary.main}14`,
+                bgcolor: theme.palette.action.selected,
               },
             }}
           >
