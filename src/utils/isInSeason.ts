@@ -1,4 +1,4 @@
-import { MUSHROOM_SEASON } from "../const/Numbers";
+import { AUCTION_SEASON } from "../const/Numbers";
 
 /** 최신 데이터가 7일 이내이면 시즌 중. ?season=on|off 로 강제 가능 */
 const isInSeason = (latestDate: string): boolean => {
@@ -15,8 +15,8 @@ const isInSeason = (latestDate: string): boolean => {
 };
 
 /**
- * 다음 시즌 시작일까지 남은 일수를 반환합니다.
- * 시즌 중이면 0을 반환합니다.
+ * 다음 공판 시즌 시작(9월 1일)까지 남은 일수를 반환합니다.
+ * 공판 기간(9~11월)이면 0을 반환합니다.
  */
 export const daysUntilNextSeason = (today: Date): number => {
   const normalizedToday = new Date(
@@ -27,12 +27,12 @@ export const daysUntilNextSeason = (today: Date): number => {
 
   const seasonStartThisYear = new Date(
     normalizedToday.getFullYear(),
-    MUSHROOM_SEASON.START_MONTH - 1,
+    AUCTION_SEASON.START_MONTH - 1,
     1,
   );
   const seasonEndThisYear = new Date(
     normalizedToday.getFullYear(),
-    MUSHROOM_SEASON.END_MONTH,
+    AUCTION_SEASON.END_MONTH,
     0,
   );
 
@@ -48,7 +48,7 @@ export const daysUntilNextSeason = (today: Date): number => {
       ? seasonStartThisYear
       : new Date(
           normalizedToday.getFullYear() + 1,
-          MUSHROOM_SEASON.START_MONTH - 1,
+          AUCTION_SEASON.START_MONTH - 1,
           1,
         );
 

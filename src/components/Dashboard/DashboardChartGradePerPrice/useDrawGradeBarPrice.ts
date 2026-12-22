@@ -2,10 +2,11 @@ import { useEffect, useRef, useCallback } from "react";
 import * as d3 from "d3";
 import type { Theme } from "@mui/material/styles";
 import { GradeKeyToKorean } from "../../../const/Common";
-import { getMargin, ensureGradient } from "./chartHelpers";
+import { getMargin } from "./chartHelpers";
 import type { PriceDatum } from "./chartHelpers";
 import { isLargeDisplay, isMobileWidth } from "../../../utils/d3/chartMargins";
-import { FONT_SIZES } from "../../../const/Numbers";
+import { BAR_HOVER_OPACITY, FONT_SIZES } from "../../../const/Numbers";
+import { getGradeColorMap } from "../../../utils/chartUtils";
 
 type UseDrawGradeBarPriceParams = {
   data: PriceDatum[];
@@ -76,11 +77,7 @@ export const useDrawGradeBarPrice = ({
     drawXAxis(g, x, innerHeight, labelYOffset, fontFamily, axisColor, fontSize.AXIS);
     drawYAxis(g, y, fontFamily, theme, innerHeight, fontSize);
 
-    const gradientId = ensureGradient(svg, theme);
-    const barHover =
-      theme.palette.mode === "dark"
-        ? theme.palette.chart.price.main
-        : theme.palette.chart.price.dark;
+    const colorByGrade = getGradeColorMap(theme);
 
     drawBars({
       g,
@@ -88,8 +85,7 @@ export const useDrawGradeBarPrice = ({
       x,
       y,
       innerHeight,
-      gradientId,
-      barHover,
+      colorByGrade,
       fontFamily,
       theme,
       valueFontSize: fontSize.AXIS,
@@ -240,8 +236,7 @@ type DrawBarsParams = {
   x: d3.ScaleBand<string>;
   y: d3.ScaleLinear<number, number>;
   innerHeight: number;
-  gradientId: string;
-  barHover: string;
+  colorByGrade: Record<string, string>;
   fontFamily: string;
   theme: Theme;
   valueFontSize: string;
@@ -254,8 +249,7 @@ const drawBars = ({
   x,
   y,
   innerHeight,
-  gradientId,
-  barHover,
+  colorByGrade,
   fontFamily,
   theme,
   valueFontSize,
@@ -281,8 +275,8 @@ const drawBars = ({
           .attr("rx", Math.min(6, x.bandwidth() / 4))
           .attr("ry", Math.min(6, x.bandwidth() / 4))
           .attr("height", 0)
-          .attr("fill", `url(#${gradientId})`),
-      (update) => update.attr("fill", `url(#${gradientId})`),
+          .attr("fill", (d) => colorByGrade[d.gradeKey]),
+      (update) => update.attr("fill", (d) => colorByGrade[d.gradeKey]),
       (exit) =>
         exit
           .transition()
@@ -296,15 +290,13 @@ const drawBars = ({
         .interrupt()
         .transition()
         .duration(120)
-        .attr("fill", barHover)
-        .attr("opacity", 0.85);
+        .attr("opacity", BAR_HOVER_OPACITY);
     })
     .on("mouseleave", function (this: SVGRectElement) {
       d3.select<SVGRectElement, unknown>(this)
         .interrupt()
         .transition()
         .duration(120)
-        .attr("fill", `url(#${gradientId})`)
         .attr("opacity", 1);
     });
 

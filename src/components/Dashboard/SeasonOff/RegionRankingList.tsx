@@ -1,5 +1,7 @@
 import { Box, Typography, useTheme } from "@mui/material";
 import DashboardCard from "../DashboardCard";
+import formatWon from "../../../utils/formatWon";
+import { regionColor } from "../../../const/Regions";
 import type { RegionRanking } from "../../../types/seasonOff";
 
 type RegionRankingListProps = {
@@ -74,10 +76,8 @@ const RegionRankingList = ({ rankings, myRegion }: RegionRankingListProps) => {
                       sx={{
                         height: "100%",
                         width: `${(r.avgPriceWon / maxPrice) * 100}%`,
-                        bgcolor:
-                          i === 0
-                            ? theme.palette.primary.main
-                            : theme.palette.secondary.main,
+                        /** 지역 페이지와 같은 지역 고유색 */
+                        bgcolor: regionColor(r.region),
                         borderRadius: 3,
                       }}
                     />
@@ -87,7 +87,7 @@ const RegionRankingList = ({ rankings, myRegion }: RegionRankingListProps) => {
                   variant="body2"
                   sx={{ fontWeight: 600, flexShrink: 0 }}
                 >
-                  {r.avgPriceWon.toLocaleString()}원
+                  {formatWon(r.avgPriceWon)}원
                 </Typography>
               </Box>
             );

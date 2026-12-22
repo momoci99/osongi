@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Box, Typography, useTheme } from "@mui/material";
 import DashboardCard from "../DashboardCard";
 import type { MonthlyPattern } from "../../../types/seasonOff";
+import formatWon from "../../../utils/formatWon";
 import { KILOGRAMS_PER_TON } from "../../../const/Units";
 
 const MONTH_NAMES = [
@@ -58,7 +59,7 @@ const MonthlyPatternList = ({ patterns }: MonthlyPatternListProps) => {
                   variant="body2"
                   sx={{ color: theme.palette.text.secondary }}
                 >
-                  평균 {p.avgPriceWon.toLocaleString()}원/kg ·{" "}
+                  평균 {formatWon(p.avgPriceWon)}원/kg ·{" "}
                   {(p.avgQuantityKg / KILOGRAMS_PER_TON).toFixed(1)}톤
                 </Typography>
               </Box>

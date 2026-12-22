@@ -3,7 +3,7 @@ import * as d3 from "d3";
 import type { Theme } from "@mui/material/styles";
 import { GradeKeyToKorean } from "../../../const/Common";
 import type { WeeklyPriceDatum } from "../../../types/data";
-import { getGradeColorArray } from "../../../utils/chartUtils";
+import { getGradeColorMap } from "../../../utils/chartUtils";
 import { addDropShadowFilter } from "../../../utils/d3/dropShadowFilter";
 import { isMobileWidth, selectMargin } from "../../../utils/d3/chartMargins";
 import {
@@ -59,7 +59,7 @@ export const useDrawPriceQuantity = ({
       processedData,
       dates,
       gradeKeys,
-      getGradeColorArray(theme),
+      getGradeColorMap(theme),
     );
 
     const xScale = d3

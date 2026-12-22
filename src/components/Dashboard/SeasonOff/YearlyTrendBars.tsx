@@ -1,6 +1,7 @@
 import { Box, Typography, useTheme } from "@mui/material";
 import DashboardCard from "../DashboardCard";
 import type { YearlyChartEntry } from "../../../hooks/useSeasonOffData";
+import { PAST_SEASON_BAR_OPACITY } from "../../../const/Numbers";
 import { KILOGRAMS_PER_TON } from "../../../const/Units";
 
 type YearlyTrendBarsProps = {
@@ -14,6 +15,7 @@ const YearlyTrendBars = ({
   yearlyLabel,
 }: YearlyTrendBarsProps) => {
   const theme = useTheme();
+  const latestYear = Math.max(...yearlyEntries.map((e) => e.year));
   const maxQty = Math.max(...yearlyEntries.map((e) => e.totalQuantityKg));
 
   return (
@@ -30,6 +32,7 @@ const YearlyTrendBars = ({
           {yearlyEntries.map((entry) => {
             const widthPercent =
               maxQty > 0 ? (entry.totalQuantityKg / maxQty) * 100 : 0;
+            const isLatest = entry.year === latestYear;
             return (
               <Box
                 key={entry.year}
@@ -40,7 +43,10 @@ const YearlyTrendBars = ({
                   sx={{
                     width: 36,
                     flexShrink: 0,
-                    color: theme.palette.text.secondary,
+                    color: isLatest
+                      ? theme.palette.text.primary
+                      : theme.palette.text.secondary,
+                    fontWeight: isLatest ? 700 : 400,
                     textAlign: "right",
                   }}
                 >
@@ -53,13 +59,14 @@ const YearlyTrendBars = ({
                     minWidth: 2,
                     bgcolor: theme.palette.primary.main,
                     borderRadius: "0 4px 4px 0",
-                    opacity: 0.8,
+                    /** 최신 시즌만 또렷하게 — 나머지는 비교 배경 */
+                    opacity: isLatest ? 1 : PAST_SEASON_BAR_OPACITY,
                     transition: "width 0.6s ease",
                   }}
                 />
                 <Typography
                   variant="caption"
-                  sx={{ flexShrink: 0, fontWeight: 500 }}
+                  sx={{ flexShrink: 0, fontWeight: isLatest ? 700 : 500 }}
                 >
                   {(entry.totalQuantityKg / KILOGRAMS_PER_TON).toFixed(0)}톤
                 </Typography>

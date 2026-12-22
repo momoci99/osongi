@@ -4,6 +4,24 @@ export const MUSHROOM_SEASON = {
   END_MONTH: 12, // 12월
 } as const;
 
+/**
+ * 실제 공판이 열리는 기간. 위 MUSHROOM_SEASON 은 데이터를 거르는 여유 범위라
+ * 시즌 안내에 쓰면 실제보다 한 달 이르게 표시된다.
+ */
+export const AUCTION_SEASON = {
+  START_MONTH: 9,
+  END_MONTH: 11,
+} as const;
+
+/** 2013~2026 시즌 첫 공판일의 범위 (가장 이른 해 2014, 가장 늦은 해 2025) */
+export const FIRST_AUCTION_RANGE_LABEL = "9월 1일~22일";
+
+/** 막대 hover 시 불투명도 */
+export const BAR_HOVER_OPACITY = 0.8;
+
+/** 연간 추이에서 최신 시즌이 아닌 막대의 불투명도 */
+export const PAST_SEASON_BAR_OPACITY = 0.42;
+
 // ===== 기본 날짜 범위 설정 =====
 export const DEFAULT_DATE_RANGE = {
   RECENT_DAYS: 7, // 최근 N일

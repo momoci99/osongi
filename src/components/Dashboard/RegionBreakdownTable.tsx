@@ -14,6 +14,7 @@ import { GradeKeyToKorean, REGION_BREAKDOWN_TABLE } from "../../const/Common";
 import DashboardCard from "./DashboardCard";
 import ChangeBadge from "./ChangeBadge";
 import splitGradeLabel from "../../utils/splitGradeLabel";
+import formatWon from "../../utils/formatWon";
 import type { DailyDataType } from "../../types/DailyData";
 
 type RegionGradeItem = {
@@ -50,6 +51,9 @@ const NUMBER_CELL_SX = {
   fontVariantNumeric: "tabular-nums",
 } as const;
 
+/** 직전 거래일에 거래가 없던 등급. 0%로 보이면 "변동 없음"으로 오해한다 */
+const NO_PREVIOUS_TRADE_LABEL = "전일 거래 없음";
+
 const gradeLabel = (gradeKey: string): string =>
   GradeKeyToKorean[gradeKey as keyof typeof GradeKeyToKorean] ?? gradeKey;
 
@@ -63,10 +67,6 @@ const formatKg = (value: number): string =>
   value.toLocaleString("ko-KR", {
     maximumFractionDigits: REGION_BREAKDOWN_TABLE.QUANTITY_FRACTION_DIGITS,
   });
-
-/** 원 단위 소수점은 의미가 없고 폭만 차지하므로 정수로 반올림 */
-const formatWon = (value: number): string =>
-  Math.round(value).toLocaleString("ko-KR");
 
 type GradeCellProps = { item: RegionGradeItem };
 
@@ -199,8 +199,15 @@ const RegionBreakdownTable = ({
                   </TableCell>
                   {dayComparison && (
                     <TableCell align="right" sx={CELL_SX}>
-                      {change && (
+                      {change ? (
                         <ChangeBadge changePercent={change.changePercent} />
+                      ) : (
+                        <Typography
+                          variant="caption"
+                          sx={{ color: theme.palette.text.secondary }}
+                        >
+                          {NO_PREVIOUS_TRADE_LABEL}
+                        </Typography>
                       )}
                     </TableCell>
                   )}

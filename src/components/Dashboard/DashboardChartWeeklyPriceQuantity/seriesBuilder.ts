@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import type { WeeklyPriceDatum } from "../../../types/data";
+import { sortGradeKeys } from "../../../utils/chartUtils";
 
 export type ParsedPriceQuantityDatum = WeeklyPriceDatum & {
   parsedDate: Date;
@@ -47,7 +48,7 @@ export const getSortedDates = (data: ParsedPriceQuantityDatum[]): string[] =>
  */
 export const getSortedGradeKeys = (
   data: ParsedPriceQuantityDatum[],
-): string[] => Array.from(new Set(data.map((d) => d.gradeKey))).sort();
+): string[] => sortGradeKeys(data.map((d) => d.gradeKey));
 
 /**
  * 등급별 시리즈를 생성합니다. 비어있는 등급은 제외됩니다.
@@ -56,11 +57,9 @@ export const buildPriceQuantitySeries = (
   data: ParsedPriceQuantityDatum[],
   dates: string[],
   gradeKeys: string[],
-  colors: string[],
-): PriceQuantitySeries[] => {
-  const colorScale = d3.scaleOrdinal<string>().domain(gradeKeys).range(colors);
-
-  return gradeKeys
+  colorByGrade: Record<string, string>,
+): PriceQuantitySeries[] =>
+  gradeKeys
     .map((gradeKey) => {
       const points = dates
         .map((date) => {
@@ -78,7 +77,6 @@ export const buildPriceQuantitySeries = (
         })
         .filter((p): p is PriceQuantityPoint => p !== null);
 
-      return { gradeKey, color: colorScale(gradeKey), points };
+      return { gradeKey, color: colorByGrade[gradeKey], points };
     })
     .filter((s) => s.points.length > 0);
-};

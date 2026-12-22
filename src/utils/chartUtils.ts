@@ -11,7 +11,7 @@ import {
   MUSHROOM_SEASON,
   DATE_CONSTANTS
 } from "../const/Numbers";
-import { REGION_BASE_HUES } from "../const/Common";
+import { GradeKeyToKorean, REGION_BASE_HUES } from "../const/Common";
 
 // 등급별 대시 패턴 정의
 export const getGradeDashPattern = (gradeKey: string): string => {
@@ -37,18 +37,14 @@ export const getGradeColorMap = (theme: Theme): Record<string, string> => {
   };
 };
 
-// 테마에서 등급 색상 배열 추출 (D3 scaleOrdinal.range용)
-export const getGradeColorArray = (theme: Theme): string[] => {
-  const chart = theme.palette.chart;
-  return [
-    chart.grade1,
-    chart.grade2,
-    chart.grade3Stopped,
-    chart.grade3Estimated,
-    chart.gradeBelow,
-    chart.mixedGrade,
-  ];
-};
+/** 등급 표시 순서 (높은 등급부터). 표·범례·차트가 같은 순서를 쓴다 */
+const GRADE_ORDER = Object.keys(GradeKeyToKorean);
+
+/** 등급 키를 표시 순서로 정렬한다. 알파벳순은 3등품 두 종류의 앞뒤를 뒤집는다 */
+export const sortGradeKeys = (gradeKeys: Iterable<string>): string[] =>
+  Array.from(new Set(gradeKeys)).sort(
+    (left, right) => GRADE_ORDER.indexOf(left) - GRADE_ORDER.indexOf(right),
+  );
 
 // 송이버섯 시즌 데이터 필터링
 export const filterMushroomSeasonData = (data: WeeklyPriceDatum[]): WeeklyPriceDatum[] => {

@@ -45,10 +45,11 @@ describe("RegionBreakdownTable", () => {
     expect(within(rowOf("1등품")).getByText("1.84kg")).toBeInTheDocument();
   });
 
-  it("전일 대비 데이터가 없는 등급도 빈 셀로 열을 맞춘다", () => {
+  it("직전 거래일에 없던 등급은 0% 대신 거래 없음으로 표시한다", () => {
     renderTable();
     const cells = within(rowOf("3등품")).getAllByRole("cell");
     expect(cells).toHaveLength(4);
+    expect(cells[3]).toHaveTextContent("전일 거래 없음");
   });
 
   it("데이터가 없으면 안내 문구를 보여준다", () => {

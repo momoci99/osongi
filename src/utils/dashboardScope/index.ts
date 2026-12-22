@@ -1,10 +1,20 @@
 import { REGION_UNION_MAP } from "../../const/Common";
 import type { WeeklyManifest } from "../../types/data";
+import { sortGradeKeys } from "../chartUtils";
 import dayOverDay from "./dayOverDay";
 import { nationalKpis, regionKpis, unionKpis } from "./kpis";
 import type { DashboardScope, LatestDaily, RegionType } from "./types";
 
 export type { DashboardScope, ScopeKpi } from "./types";
+
+/** 범위마다 다른 매니페스트 행 순서를 등급 순서로 맞춘다 */
+const byGradeOrder = <Row extends { gradeKey: string }>(rows: Row[]): Row[] => {
+  const order = sortGradeKeys(rows.map((row) => row.gradeKey));
+  return [...rows].sort(
+    (left, right) =>
+      order.indexOf(left.gradeKey) - order.indexOf(right.gradeKey),
+  );
+};
 
 type ResolveScopeParams = {
   latestDaily: LatestDaily;
@@ -32,7 +42,7 @@ export const resolveDashboardScope = ({
     return {
       kind: "national",
       label: "전국",
-      gradeRows: latestDaily.gradeBreakdown,
+      gradeRows: byGradeOrder(latestDaily.gradeBreakdown),
       weekly: weekly.weeklyData,
       dayComparison: latestDaily.previousDayComparison,
       kpis: nationalKpis(latestDaily),
@@ -40,7 +50,9 @@ export const resolveDashboardScope = ({
   }
 
   if (myUnion && REGION_UNION_MAP[myRegion].includes(myUnion)) {
-    const rows = latestDaily.unionGradeBreakdown?.[myUnion] ?? [];
+    const rows = byGradeOrder(
+      latestDaily.unionGradeBreakdown?.[myUnion] ?? [],
+    );
     const unionWeekly = weekly.unionWeeklyData?.[myUnion] ?? [];
     return {
       kind: "union",
@@ -52,7 +64,9 @@ export const resolveDashboardScope = ({
     };
   }
 
-  const rows = latestDaily.regionGradeBreakdown?.[myRegion] ?? [];
+  const rows = byGradeOrder(
+    latestDaily.regionGradeBreakdown?.[myRegion] ?? [],
+  );
   const regionWeekly = weekly.regionWeeklyData?.[myRegion] ?? [];
   return {
     kind: "region",

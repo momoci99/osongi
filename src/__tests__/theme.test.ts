@@ -54,6 +54,22 @@ describe("createAppTheme", () => {
     });
   });
 
+  describe("데이터 색", () => {
+    const GRADE_KEYS = ["grade1", "grade2", "grade3Stopped", "grade3Estimated", "gradeBelow", "mixedGrade"] as const;
+
+    it.each(["light", "dark"] as const)("%s 등급·역할 색이 카드 위에서 3:1을 넘는다", (mode) => {
+      const { chart, surface } = createAppTheme(mode).palette;
+      const marks = [...GRADE_KEYS.map((key) => chart[key]), chart.weight.main, chart.price.main];
+
+      for (const color of marks) expect(contrast(color, surface.raised)).toBeGreaterThan(3);
+    });
+
+    it.each(["light", "dark"] as const)("%s 단가 색은 어떤 등급 색과도 같지 않다", (mode) => {
+      const { chart } = createAppTheme(mode).palette;
+      expect(GRADE_KEYS.map((key) => chart[key])).not.toContain(chart.price.main);
+    });
+  });
+
   describe("본문 대비", () => {
     it.each(["light", "dark"] as const)("%s 본문이 AA를 넘는다", (mode) => {
       const { surface, text } = createAppTheme(mode).palette;

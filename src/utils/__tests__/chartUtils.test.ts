@@ -3,7 +3,7 @@ import {
   getGradeDashPattern,
   getGradeColor,
   getGradeColorMap,
-  getGradeColorArray,
+  sortGradeKeys,
   filterMushroomSeasonData,
   groupDataByYear,
   createDataSeries,
@@ -80,19 +80,12 @@ describe("getGradeColorMap", () => {
   });
 });
 
-/** getGradeColorArray */
-describe("getGradeColorArray", () => {
-  const theme = createAppTheme("dark");
-
-  it("6개 색상 배열을 반환한다", () => {
-    const colors = getGradeColorArray(theme);
-    expect(colors).toHaveLength(6);
-  });
-
-  it("순서가 grade1~mixedGrade이다", () => {
-    const colors = getGradeColorArray(theme);
-    expect(colors[0]).toBe(theme.palette.chart.grade1);
-    expect(colors[5]).toBe(theme.palette.chart.mixedGrade);
+/** sortGradeKeys */
+describe("sortGradeKeys", () => {
+  it("알파벳순이 아니라 등급 순서로 정렬하고 중복을 없앤다", () => {
+    expect(
+      sortGradeKeys(["mixedGrade", "grade3Estimated", "grade1", "grade3Stopped", "grade1"]),
+    ).toEqual(["grade1", "grade3Stopped", "grade3Estimated", "mixedGrade"]);
   });
 });
 
