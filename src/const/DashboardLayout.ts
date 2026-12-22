@@ -8,6 +8,21 @@ export const DASHBOARD_LAYOUT = {
   DENSE_TOGGLE_HEIGHT: 30,
 } as const;
 
+/** 조합별 가격 비교 */
+export const UNION_PRICE_LIST = {
+  /** 이보다 많으면 접는다 */
+  FOLD_OVER: 10,
+  /** 접었을 때 보이는 조합 수. 내 조합은 순위와 상관없이 함께 보인다 */
+  FOLDED_COUNT: 8,
+  /** 이름·막대·단가 열. 줄마다 막대 시작점과 평균선이 맞도록 폭을 고정한다 */
+  COLUMNS: "4.75rem minmax(0, 1fr) 7.25rem",
+  BAR_HEIGHT: 10,
+  BAR_RADIUS: "4px",
+  /** 거래량이 적어 참고용인 막대의 투명도 */
+  LOW_VOLUME_OPACITY: 0.45,
+  MY_LOW_VOLUME_OPACITY: 0.7,
+} as const;
+
 /** 시즌 단가 그래프 */
 export const PRICE_HISTORY_CHART = {
   HEIGHT: { MOBILE: 184, DESKTOP: 320 },

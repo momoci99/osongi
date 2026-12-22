@@ -35,7 +35,7 @@ type BuildInsightsParams = {
 };
 
 /** 어제 거래가 없던 등급도 비교할 수 있게, 등급마다 자기 직전 거래일을 찾는다 */
-const previousFromSeries = (
+export const previousFromSeries = (
   series: PricePoint[],
   price: number,
   latestDate: string,

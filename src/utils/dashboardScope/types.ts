@@ -17,6 +17,13 @@ export type ScopeKpi = {
   suffix?: string;
 };
 
+/** 같은 범위 안에서 견줄 조합 하나의 등급 시세 */
+export type UnionGrades = {
+  union: string;
+  region: RegionType;
+  rows: GradeRow[];
+};
+
 /** 대시보드가 보여줄 범위: 전국, 지역, 조합 */
 export type DashboardScope = {
   kind: "national" | "region" | "union";
@@ -28,4 +35,6 @@ export type DashboardScope = {
   weekly: WeeklyPriceDatum[];
   dayComparison: DayComparison;
   kpis: ScopeKpi[];
+  /** 견줄 조합들. 전국이면 모든 지역, 지역이나 조합이면 그 지역에서 거래된 조합 */
+  peers: UnionGrades[];
 };
