@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Box, useTheme } from "@mui/material";
+import { Box } from "@mui/material";
 import FilterChip from "./FilterChip";
 import UnionPicker from "./UnionPicker";
 import SidebarSection from "./SidebarSection";
@@ -23,8 +23,6 @@ const ChipGroup = ({ children }: { children: ReactNode }) => (
 
 /** 지역·조합·등급 범위 필터 */
 const ScopeFilter = ({ query, onChange }: ScopeFilterProps) => {
-  const theme = useTheme();
-
   return (
     <>
       <SidebarSection title="지역">
@@ -60,8 +58,6 @@ const ScopeFilter = ({ query, onChange }: ScopeFilterProps) => {
           {GRADE_OPTIONS.map((option) => (
             <FilterChip
               key={option.value}
-              dotColor={theme.palette.chart[option.value]}
-              dotActive={query.grades.length === 0 || query.grades.includes(option.value)}
               selected={query.grades.includes(option.value)}
               onClick={() => onChange({ grades: toggleItem<GradeKey>(query.grades, option.value) })}
             >

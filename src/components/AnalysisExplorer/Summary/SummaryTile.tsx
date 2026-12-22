@@ -13,18 +13,17 @@ type SummaryTileProps = {
 /** 요약 띠의 칸 하나 — 라벨 위, 값·단위 아래 */
 const SummaryTile = ({ label, value, unit, caption, emphasis = false }: SummaryTileProps) => (
   <Box sx={{ minWidth: 0 }}>
-    <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: "text.secondary", mb: 0.25 }}>{label}</Typography>
+    <Typography sx={{ fontSize: "0.8125rem", color: "text.secondary", mb: 0.25 }}>{label}</Typography>
     <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.375 }}>
       <Typography
         component="span"
         sx={{
-          fontSize: emphasis ? "1.5rem" : "1.125rem",
+          fontSize: emphasis ? "2.25rem" : "1.125rem",
           fontWeight: 700,
           letterSpacing: "-0.02em",
           fontVariantNumeric: "tabular-nums",
           whiteSpace: "nowrap",
-          lineHeight: 1.3,
-          color: emphasis ? "primary.main" : "text.primary",
+          lineHeight: emphasis ? 1.1 : 1.3,
         }}
       >
         {value}

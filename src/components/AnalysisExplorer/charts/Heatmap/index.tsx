@@ -20,7 +20,7 @@ type HeatmapProps = {
 const Heatmap = ({ query, result, onSelectSeason }: HeatmapProps) => {
   const theme = useTheme();
   const model = buildHeatmapModel(result, query);
-  const accent = query.metric === "unitPrice" ? theme.palette.chart.price.main : theme.palette.primary.main;
+  const accent = theme.palette.text.primary;
   const rampStart = d3.interpolateRgb(
     theme.palette.surface.raised,
     accent,
@@ -42,7 +42,7 @@ const Heatmap = ({ query, result, onSelectSeason }: HeatmapProps) => {
 
   return (
     <Box>
-      <Box ref={containerRef} sx={{ position: "relative", overflowX: "auto", px: { xs: 0.5, sm: 1 } }}>
+      <Box ref={containerRef} sx={{ position: "relative", overflowX: "auto" }}>
         <svg ref={svgRef} role="img" aria-label={`시즌 ${model.rows.length}개 히트맵`} style={{ display: "block" }} />
         <Box ref={tooltipRef} sx={chartTooltipSx} aria-hidden />
       </Box>
@@ -52,7 +52,6 @@ const Heatmap = ({ query, result, onSelectSeason }: HeatmapProps) => {
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1.5,
-          px: { xs: 1.75, sm: 2.25 },
           pt: 1.25,
         }}
       >

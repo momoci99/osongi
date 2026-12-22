@@ -25,6 +25,7 @@ const formatChange = (change: number | null): string =>
 
 /**
  * 순위 가로 막대.
+ * 막대는 길이로만 읽히게 무채색으로 그리고, 지역은 이름 앞 점으로 알린다.
  * 막대 = 현재 값, 속 빈 원 = 전년 값. 순위는 위치로 이미 읽히므로 번호는 붙이지 않는다.
  */
 const useDrawRankChart = ({ items, metric, showChange, fadeLowSample, colorOf, theme }: UseDrawRankChartParams) => {
@@ -85,19 +86,10 @@ const useDrawRankChart = ({ items, metric, showChange, fadeLowSample, colorOf, t
         .append("rect")
         .attr("x", 0)
         .attr("y", center - RANK_CHART.BAR_THICKNESS / 2)
-        .attr("width", barWidth)
-        .attr("height", RANK_CHART.BAR_THICKNESS)
-        .attr("rx", RANK_CHART.BAR_RADIUS)
-        .attr("fill", theme.palette.surface.base);
-
-      bars
-        .append("rect")
-        .attr("x", 0)
-        .attr("y", center - RANK_CHART.BAR_THICKNESS / 2)
         .attr("width", (item) => Math.max(RANK_CHART.BAR_RADIUS * 2, x(item.value)))
         .attr("height", RANK_CHART.BAR_THICKNESS)
         .attr("rx", RANK_CHART.BAR_RADIUS)
-        .attr("fill", (item) => colorOf(item))
+        .attr("fill", theme.palette.surface.borderStrong)
         .append("title")
         .text((item) => `${item.label} ${formatMetricText(metric, item.value)} · 공판 ${item.tradingDays}일`);
 

@@ -41,7 +41,7 @@ const MobileDrawer = ({
     >
       <Box sx={{ pt: 2, px: 2, pb: 1 }}>
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
-          <Box component="span" sx={{ color: theme.palette.primary.main }}>
+          <Box component="span" sx={{ color: theme.palette.brand }}>
             오
           </Box>
           송이

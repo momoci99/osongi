@@ -33,6 +33,15 @@ export const COMPOSITION_CHART = {
   /** 누적 조각 사이 표면 간격 (px) */
   SEGMENT_GAP: 2,
   BAR_RADIUS: 3,
+  /** 등급별 명도 — 0 은 글자색, 1 은 바탕색. 이웃한 조각끼리 구분되게 벌린다 */
+  GRADE_LIGHTNESS: {
+    grade1: 0,
+    grade2: 0.2,
+    grade3Stopped: 0.38,
+    grade3Estimated: 0.58,
+    gradeBelow: 0.76,
+    mixedGrade: 0.9,
+  },
   /** 조각 안에 비율 텍스트를 넣는 최소 높이 (px) */
   MIN_LABEL_HEIGHT: 18,
   /** 조각 안에 비율 텍스트를 넣는 최소 막대 폭 (px) */

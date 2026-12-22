@@ -84,7 +84,6 @@ type ViewCaptionProps = {
 const ViewCaption = ({ query, normalYears, spaced }: ViewCaptionProps) => (
   <Typography
     sx={{
-      px: { xs: 1.75, sm: 2.25 },
       pt: spaced ? 1.5 : 0,
       pb: 1,
       fontSize: "0.8125rem",
@@ -161,7 +160,7 @@ const ChartWithTable = ({ data, onQueryChange, ongoingYear }: ViewChartProps) =>
   return (
     <>
       <ViewChart data={data} onQueryChange={onQueryChange} ongoingYear={ongoingYear} />
-      <Box sx={{ px: { xs: 1, sm: 1.5 }, pt: 1.5, pb: tableOpen ? 0 : 1 }}>
+      <Box sx={{ pt: 1.5 }}>
         <Button
           size="small"
           color="inherit"
@@ -220,7 +219,6 @@ const ExplorerView = ({
       action={<ExportMenu query={query} result={result} requestRawCsv={requestRawCsv} chartAreaRef={chartAreaRef} />}
       pending={pending}
       revision={data}
-      flush
     >
       {result.rowCount > 0 ? summary : null}
       {tabs && query.view !== "weather" ? (

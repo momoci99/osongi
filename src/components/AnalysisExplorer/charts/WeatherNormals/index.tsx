@@ -11,7 +11,7 @@ type WeatherNormalsProps = {
   model: WeatherNormalsModel;
 };
 
-const GUTTER = { xs: 1.75, sm: 2.25 };
+const GUTTER = 0;
 
 /** 소제목 */
 const SubTitle = ({ children }: { children: ReactNode }) => (

@@ -1,5 +1,6 @@
 import { Box, Typography, useTheme } from "@mui/material";
 import useDrawCompositionChart from "./useDrawCompositionChart";
+import gradeShade from "../gradeShade";
 import { chartTooltipSx } from "../chartTooltip";
 import { GRADE_OPTIONS } from "../../../../const/Common";
 import { buildCompositionModel } from "../../../../utils/analysisQuery/compositionModel";
@@ -27,7 +28,7 @@ const CompositionChart = ({ query, result, ongoingYear }: CompositionChartProps)
 
   return (
     <Box>
-      <Box ref={containerRef} sx={{ position: "relative", width: "100%", px: { xs: 0.5, sm: 1 } }}>
+      <Box ref={containerRef} sx={{ position: "relative", width: "100%" }}>
         <svg
           ref={svgRef}
           role="img"
@@ -36,10 +37,10 @@ const CompositionChart = ({ query, result, ongoingYear }: CompositionChartProps)
         />
         <Box ref={tooltipRef} sx={chartTooltipSx} aria-hidden />
       </Box>
-      <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, px: { xs: 1.75, sm: 2.25 }, pt: 1 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, pt: 1 }}>
         {GRADE_OPTIONS.filter((option) => presentGrades.has(option.value)).map((option) => (
           <Box key={option.value} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-            <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: theme.palette.chart[option.value] }} />
+            <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: gradeShade(option.value, theme) }} />
             <Typography component="span" sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
               {option.label}
             </Typography>

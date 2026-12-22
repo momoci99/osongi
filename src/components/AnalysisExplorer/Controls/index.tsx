@@ -3,7 +3,6 @@ import ControlSegment from "./ControlSegment";
 import ControlSelect from "./ControlSelect";
 import ScopeFilter from "./ScopeFilter";
 import SidebarSection from "./SidebarSection";
-import ExplorerPanel from "../ExplorerPanel";
 import {
   ALIGN_LABELS,
   COMPARE_LABELS,
@@ -38,7 +37,7 @@ const ExplorerControls = ({ query, onQueryChange }: ExplorerControlsProps) => {
     rule.commonUnits;
 
   return (
-    <ExplorerPanel flush>
+    <>
       {hasOptions ? (
         <SidebarSection title="보기 설정">
           {rule.metrics.length > 1 ? (
@@ -113,7 +112,7 @@ const ExplorerControls = ({ query, onQueryChange }: ExplorerControlsProps) => {
       ) : null}
 
       <ScopeFilter query={query} onChange={update} />
-    </ExplorerPanel>
+    </>
   );
 };
 

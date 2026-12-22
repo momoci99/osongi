@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect } from "react";
-import { Box, Container, Skeleton, Stack, Typography } from "@mui/material";
+import { Box, Skeleton, Stack, Typography } from "@mui/material";
+import PageFrame from "../components/common/PageFrame";
 import ExplorerHeader from "../components/AnalysisExplorer/ExplorerHeader";
 import TemplateBar from "../components/AnalysisExplorer/TemplateBar";
 import SeasonStrip from "../components/AnalysisExplorer/SeasonStrip";
@@ -92,7 +93,8 @@ const ExplorerContent = ({ meta, version }: ExplorerContentProps) => {
       <Box
         sx={{
           display: "grid",
-          gap: EXPLORER_LAYOUT.SECTION_GAP,
+          columnGap: EXPLORER_LAYOUT.COLUMN_GAP,
+          rowGap: EXPLORER_LAYOUT.SECTION_GAP,
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
             [EXPLORER_LAYOUT.SIDEBAR_BREAKPOINT]: `${EXPLORER_LAYOUT.SIDEBAR_WIDTH}px minmax(0, 1fr)`,
@@ -109,7 +111,6 @@ const ExplorerContent = ({ meta, version }: ExplorerContentProps) => {
             top: EXPLORER_LAYOUT.STICKY_TOP,
             maxHeight: { [EXPLORER_LAYOUT.SIDEBAR_BREAKPOINT]: `calc(100vh - ${EXPLORER_LAYOUT.STICKY_TOP + 16}px)` },
             overflowY: "auto",
-            borderRadius: "12px",
           }}
         >
           <ExplorerControls query={query} onQueryChange={setQuery} />
@@ -175,11 +176,9 @@ const AnalysisExplorer = () => {
   );
 
   return (
-    <Box component="main" sx={{ minWidth: 0, bgcolor: "surface.base" }}>
-      <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 } }}>
-        {showNotice ? <NarrowScreenNotice onProceed={proceed} /> : <ExplorerLoader />}
-      </Container>
-    </Box>
+    <PageFrame maxWidth="xl">
+      {showNotice ? <NarrowScreenNotice onProceed={proceed} /> : <ExplorerLoader />}
+    </PageFrame>
   );
 };
 

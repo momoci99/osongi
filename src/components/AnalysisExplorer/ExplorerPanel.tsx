@@ -13,8 +13,6 @@ type ExplorerPanelProps = {
   /** 제목 대신 쓰는 머리글 (탭 등). 대기 중에도 흐려지지 않는다 */
   header?: ReactNode;
   children: ReactNode;
-  /** 본문 안쪽 여백 제거 (표처럼 가장자리까지 채우는 콘텐츠) */
-  flush?: boolean;
   /** 새 결과를 계산 중 — 직전 결과를 흐리게 두고 진행 바·빛줄기를 띄운다 */
   pending?: boolean;
   /** 결과가 바뀌면 달라지는 값 — 바뀔 때 본문이 흐림에서 선명하게 나타난다 */
@@ -89,12 +87,9 @@ const PendingSweep = styled("div", { shouldForwardProp: (prop) => prop !== "pend
 );
 
 /** 본문 — 대기 중 흐림·채도 낮춤 */
-const PanelBody = styled("div", { shouldForwardProp: (prop) => prop !== "pending" && prop !== "flush" })<{
+const PanelBody = styled("div", { shouldForwardProp: (prop) => prop !== "pending" })<{
   pending: boolean;
-  flush: boolean;
-}>(({ theme, pending, flush }) => ({
-  padding: flush ? 0 : theme.spacing(1.75),
-  [theme.breakpoints.up("sm")]: { padding: flush ? 0 : theme.spacing(2.25) },
+}>(({ pending }) => ({
   opacity: pending ? EXPLORER_PENDING.CONTENT_OPACITY : 1,
   filter: pending ? `blur(${EXPLORER_PENDING.BLUR_PX}px) saturate(${EXPLORER_PENDING.SATURATION})` : "none",
   transition: `opacity ${EXPLORER_PENDING.FADE_MS}ms ease, filter ${EXPLORER_PENDING.FADE_MS}ms ease`,
@@ -137,7 +132,7 @@ const useArrivalAnimation = (revision: unknown) => {
 
 /**
  * 탐색기 공통 패널.
- * surface.raised 위에 테두리로 계층을 만들고, 머리글은 제목·요약·컨트롤 한 줄로 고정한다.
+ * 상자 없이 바탕에 바로 놓고, 머리글은 제목·요약·컨트롤 한 줄로 고정한다.
  */
 const ExplorerPanel = ({
   title,
@@ -145,7 +140,6 @@ const ExplorerPanel = ({
   action,
   header,
   children,
-  flush = false,
   pending = false,
   revision,
 }: ExplorerPanelProps) => {
@@ -157,11 +151,6 @@ const ExplorerPanel = ({
       aria-busy={pending}
       sx={{
         position: "relative",
-        bgcolor: "surface.raised",
-        border: "1px solid",
-        borderColor: "surface.border",
-        borderRadius: "12px",
-        overflow: "hidden",
         minWidth: 0,
       }}
     >
@@ -173,8 +162,6 @@ const ExplorerPanel = ({
             alignItems: "center",
             justifyContent: "space-between",
             gap: 1,
-            pl: { xs: 0.5, sm: 1 },
-            pr: { xs: 1, sm: 1.5 },
             borderBottom: "1px solid",
             borderColor: "surface.border",
           }}
@@ -191,13 +178,11 @@ const ExplorerPanel = ({
             flexWrap: "wrap",
             columnGap: 2,
             rowGap: 1,
-            px: { xs: 1.75, sm: 2.25 },
-            pt: { xs: 1.5, sm: 1.75 },
-            pb: flush ? 1.5 : 0,
+            pb: 1.5,
           }}
         >
           <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.25, minWidth: 0, flexWrap: "wrap" }}>
-            <Typography component="h2" sx={{ fontSize: "0.9375rem", fontWeight: 700, letterSpacing: "-0.01em" }}>
+            <Typography component="h2" sx={{ fontSize: "1.125rem", fontWeight: 700 }}>
               {title}
             </Typography>
             {caption ? (
@@ -213,7 +198,7 @@ const ExplorerPanel = ({
         </Box>
       ) : null}
       <Box sx={{ position: "relative" }}>
-        <PanelBody ref={bodyRef} pending={pending} flush={flush}>
+        <PanelBody ref={bodyRef} pending={pending}>
           {children}
         </PanelBody>
         <PendingSweep pending={pending} aria-hidden />

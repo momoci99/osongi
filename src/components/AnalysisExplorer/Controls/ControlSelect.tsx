@@ -19,7 +19,7 @@ const ControlSelect = <T extends string>({
   <Box sx={{ display: "grid", gap: 0.75 }}>
     <Typography
       component="span"
-      sx={{ fontSize: "0.75rem", fontWeight: 600, color: "text.secondary", whiteSpace: "nowrap" }}
+      sx={{ fontSize: "0.8125rem", color: "text.secondary", whiteSpace: "nowrap" }}
     >
       {label}
     </Typography>
@@ -32,8 +32,10 @@ const ControlSelect = <T extends string>({
       sx={{
         fontSize: "0.8125rem",
         fontWeight: 600,
-        "& .MuiSelect-select": { py: 0.625, pl: 1.25 },
-        "& .MuiOutlinedInput-notchedOutline": { borderColor: "surface.border" },
+        borderRadius: "10px",
+        bgcolor: "action.hover",
+        "& .MuiSelect-select": { py: 0.875, pl: 1.5 },
+        "& .MuiOutlinedInput-notchedOutline": { borderColor: "transparent" },
       }}
     >
       {options.map((option) => (
