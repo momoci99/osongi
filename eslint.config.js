@@ -3,7 +3,6 @@ import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
-import reactCompiler from "eslint-plugin-react-compiler";
 import storybook from "eslint-plugin-storybook";
 import tseslint from "typescript-eslint";
 
@@ -15,6 +14,7 @@ export default [
       "node_modules/**",
       "coverage/**",
       "playwright-report/**",
+      "docs/**", // 디자인 시안용 일회성 스크립트
     ],
   },
 
@@ -36,10 +36,9 @@ export default [
     plugins: {
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
-      "react-compiler": reactCompiler,
     },
     rules: {
-      // React Hooks rules
+      // React Hooks + React Compiler rules (v7부터 컴파일러 규칙 포함)
       ...reactHooks.configs.recommended.rules,
 
       // React Refresh rules
@@ -47,9 +46,6 @@ export default [
         "warn",
         { allowConstantExport: true },
       ],
-
-      // React Compiler rules
-      "react-compiler/react-compiler": "error",
 
       // TypeScript rules
       "@typescript-eslint/no-unused-vars": [
