@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-22T14:41:32.466Z",
+  "generatedAt": "2026-12-22T14:45:20.565Z",
   "latestSeasonSummary": {
     "year": 2026,
     "startDate": "2026-09-15",
-    "endDate": "2026-10-29",
-    "totalQuantityKg": 17460.86,
-    "totalAmountWon": 6783338420.67,
-    "avgPricePerKg": 388488.22,
+    "endDate": "2026-11-07",
+    "totalQuantityKg": 17468.27,
+    "totalAmountWon": 6790162511.57,
+    "avgPricePerKg": 388714.08,
     "highestPrice": {
-      "date": "2026-10-23",
+      "date": "2026-10-30",
       "gradeKey": "grade1",
-      "price": 2100000
+      "price": 2200000
     },
     "lowestPrice": {
       "date": "2026-09-29",
@@ -25,9 +25,9 @@
       "avgPricePerKg": 381579.31
     },
     "경북": {
-      "totalQuantityKg": 5442.3,
-      "totalAmountWon": 2196345167.82,
-      "avgPricePerKg": 403569.29
+      "totalQuantityKg": 5449.71,
+      "totalAmountWon": 2203169258.72,
+      "avgPricePerKg": 404272.75
     },
     "경남": {
       "totalQuantityKg": 335.23,
@@ -44,22 +44,22 @@
     },
     {
       "month": 10,
-      "avgQuantityKg": 56702.06,
-      "avgPriceWon": 168971.24,
+      "avgQuantityKg": 56702.59,
+      "avgPriceWon": 168978.26,
       "yearCount": 14
     },
     {
       "month": 11,
-      "avgQuantityKg": 485.22,
+      "avgQuantityKg": 447.89,
       "avgPriceWon": 157541.94,
-      "yearCount": 12
+      "yearCount": 13
     }
   ],
   "regionRanking": [
     {
       "region": "경북",
-      "avgPriceWon": 403569.29,
-      "totalQuantityKg": 5442.3
+      "avgPriceWon": 404272.75,
+      "totalQuantityKg": 5449.71
     },
     {
       "region": "경남",

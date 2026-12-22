@@ -1,50 +1,50 @@
 {
-  "generatedAt": "2026-12-22T14:41:32.466Z",
-  "latestDate": "2026-10-28",
+  "generatedAt": "2026-12-22T14:45:20.566Z",
+  "latestDate": "2026-10-30",
   "latestDaily": {
-    "totalQuantityTodayKg": 4.11,
+    "totalQuantityTodayKg": 3.47,
     "topRegion": {
       "region": "경북",
-      "quantityKg": 4.11
+      "quantityKg": 3.47
     },
     "topUnion": {
       "union": "포항",
-      "quantityKg": 4.11
+      "quantityKg": 3.47
     },
     "topGradeByQuantity": {
-      "gradeKey": "grade3Estimated",
-      "quantityKg": 1.73
+      "gradeKey": "mixedGrade",
+      "quantityKg": 0.91
     },
     "gradeBreakdown": [
       {
         "gradeKey": "grade1",
-        "quantityKg": 0.09,
-        "unitPriceWon": 1200000
+        "quantityKg": 0.29,
+        "unitPriceWon": 2200000
       },
       {
         "gradeKey": "grade2",
-        "quantityKg": 0.27,
-        "unitPriceWon": 1000000
+        "quantityKg": 0.43,
+        "unitPriceWon": 2100000
       },
       {
         "gradeKey": "grade3Estimated",
-        "quantityKg": 1.73,
-        "unitPriceWon": 723700
+        "quantityKg": 0.76,
+        "unitPriceWon": 1600000
       },
       {
         "gradeKey": "grade3Stopped",
-        "quantityKg": 0.15,
-        "unitPriceWon": 763700
+        "quantityKg": 0.39,
+        "unitPriceWon": 1800000
       },
       {
         "gradeKey": "gradeBelow",
-        "quantityKg": 0.7,
-        "unitPriceWon": 480000
+        "quantityKg": 0.69,
+        "unitPriceWon": 750000
       },
       {
         "gradeKey": "mixedGrade",
-        "quantityKg": 1.17,
-        "unitPriceWon": 333780
+        "quantityKg": 0.91,
+        "unitPriceWon": 359990
       }
     ],
     "regionGradeBreakdown": {
@@ -52,33 +52,33 @@
       "경북": [
         {
           "gradeKey": "grade1",
-          "quantityKg": 0.09,
-          "unitPriceWon": 1200000
+          "quantityKg": 0.29,
+          "unitPriceWon": 2200000
         },
         {
           "gradeKey": "grade2",
-          "quantityKg": 0.27,
-          "unitPriceWon": 1000000
+          "quantityKg": 0.43,
+          "unitPriceWon": 2100000
         },
         {
           "gradeKey": "grade3Stopped",
-          "quantityKg": 0.15,
-          "unitPriceWon": 763700
+          "quantityKg": 0.39,
+          "unitPriceWon": 1800000
         },
         {
           "gradeKey": "grade3Estimated",
-          "quantityKg": 1.73,
-          "unitPriceWon": 723700
+          "quantityKg": 0.76,
+          "unitPriceWon": 1600000
         },
         {
           "gradeKey": "gradeBelow",
-          "quantityKg": 0.7,
-          "unitPriceWon": 480000
+          "quantityKg": 0.69,
+          "unitPriceWon": 750000
         },
         {
           "gradeKey": "mixedGrade",
-          "quantityKg": 1.17,
-          "unitPriceWon": 333780
+          "quantityKg": 0.91,
+          "unitPriceWon": 359990
         }
       ],
       "경남": []
@@ -87,62 +87,62 @@
       "포항": [
         {
           "gradeKey": "grade1",
-          "quantityKg": 0.09,
-          "unitPriceWon": 1200000
+          "quantityKg": 0.29,
+          "unitPriceWon": 2200000
         },
         {
           "gradeKey": "grade2",
-          "quantityKg": 0.27,
-          "unitPriceWon": 1000000
+          "quantityKg": 0.43,
+          "unitPriceWon": 2100000
         },
         {
           "gradeKey": "grade3Stopped",
-          "quantityKg": 0.15,
-          "unitPriceWon": 763700
+          "quantityKg": 0.39,
+          "unitPriceWon": 1800000
         },
         {
           "gradeKey": "grade3Estimated",
-          "quantityKg": 1.73,
-          "unitPriceWon": 723700
+          "quantityKg": 0.76,
+          "unitPriceWon": 1600000
         },
         {
           "gradeKey": "gradeBelow",
-          "quantityKg": 0.7,
-          "unitPriceWon": 480000
+          "quantityKg": 0.69,
+          "unitPriceWon": 750000
         },
         {
           "gradeKey": "mixedGrade",
-          "quantityKg": 1.17,
-          "unitPriceWon": 333780
+          "quantityKg": 0.91,
+          "unitPriceWon": 359990
         }
       ]
     },
     "previousDayComparison": {
-      "previousDate": "2026-10-27",
+      "previousDate": "2026-10-29",
       "gradeChanges": [
         {
           "gradeKey": "grade3Estimated",
-          "currentPrice": 723700,
-          "previousPrice": 720000,
-          "changePercent": 0.51
+          "currentPrice": 1600000,
+          "previousPrice": 850000,
+          "changePercent": 88.24
         },
         {
           "gradeKey": "grade3Stopped",
-          "currentPrice": 763700,
-          "previousPrice": 920000,
-          "changePercent": -16.99
+          "currentPrice": 1800000,
+          "previousPrice": 950000,
+          "changePercent": 89.47
         },
         {
           "gradeKey": "gradeBelow",
-          "currentPrice": 480000,
-          "previousPrice": 420000,
-          "changePercent": 14.29
+          "currentPrice": 750000,
+          "previousPrice": 500000,
+          "changePercent": 50
         },
         {
           "gradeKey": "mixedGrade",
-          "currentPrice": 333780,
-          "previousPrice": 210000,
-          "changePercent": 58.94
+          "currentPrice": 359990,
+          "previousPrice": 200000,
+          "changePercent": 80
         }
       ]
     }
