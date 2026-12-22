@@ -35,7 +35,7 @@ const NavItems = ({ items, isActive }: NavItemsProps) => {
                   width: 16,
                   height: 2,
                   borderRadius: 1,
-                  bgcolor: theme.palette.text.primary,
+                  bgcolor: theme.palette.primary.main,
                 }
               : undefined,
           }}

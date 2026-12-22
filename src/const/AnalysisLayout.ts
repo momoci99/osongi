@@ -94,7 +94,7 @@ export const LINE_CHART = {
   /** 월 눈금을 그리는 시즌 구간 최소 폭 (px) */
   MONTH_TICK_MIN_SEGMENT_WIDTH: 140,
   /** 문맥 시리즈 최소·최대 불투명도 (오래된 시즌일수록 흐리게) */
-  CONTEXT_OPACITY: { MIN: 0.35, MAX: 0.75 },
+  CONTEXT_OPACITY: { MIN: 0.35, MAX: 0.7 },
   /** 시즌 일차 축 눈금 간격 (일) */
   SEASON_DAY_TICK_STEP: 10,
   /** 축 글자 크기 (px) */
@@ -126,11 +126,6 @@ export const HEATMAP = {
   /** 가로 스크롤 전환 기준 셀 최소 폭 (px) */
   MIN_CELL_WIDTH: 5,
   MARGIN: { top: 24, right: 12, bottom: 8, left: 64 },
-  /**
-   * 색 램프 시작점 — 표면색과 강조색 사이 위치.
-   * 다크 표면은 어두운 초록과 거의 구분되지 않아 더 앞에서 시작한다.
-   */
-  RAMP_START: { LIGHT: 0.1, DARK: 0.3 },
   /** 범례 그라데이션 폭·높이 (px) */
   LEGEND_WIDTH: 160,
   LEGEND_HEIGHT: 8,
@@ -173,7 +168,6 @@ export const COVERAGE_MATRIX = {
   CELL_GAP: 2,
   CELL_RADIUS: 3,
   CELL_TEXT_MIN_WIDTH: 26,
-  RAMP_START: 0.1,
   EMPTY_STROKE_WIDTH: 1,
   AXIS_FONT_SIZE: 11,
   REGION_DOT_RADIUS: 3,

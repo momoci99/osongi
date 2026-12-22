@@ -22,19 +22,20 @@ declare module "@mui/material/styles" {
       borderStrong: string;
     };
     chart: ChartPalette;
-    /** 로고 글자색 */
-    brand: string;
   }
   interface PaletteOptions {
     surface?: Palette["surface"];
     chart?: ChartPalette;
-    brand?: string;
   }
 }
 
 type ChartPalette = {
-  /** 물량 막대 */
-  weight: { main: string };
+  /** 차트의 주인공 자료. 라이트에서는 글자용 대표색이 면에서 탁해 보여 더 밝은 금색을 쓴다 */
+  main: string;
+  /** 크기를 칠하는 단계 색 (작은 값 → 큰 값). 바탕에서 멀어지는 쪽으로만 명도가 움직인다 */
+  ramp: string[];
+  /** 옅은 대표색 — 고르지 않은 막대, 지난 시즌 선처럼 배경이 되는 자료 */
+  soft: string;
   /** 날씨 뷰 — 기온 밴드·지면온도 선은 한 영역에 겹치므로 서로 구분되게 검증했다 (dataviz validate_palette) */
   weather: { rain: string; temperature: string; ground: string };
   /** 대형 산불 표식 — 무채색 막대 위에서 눈에 띄는 주홍 */
@@ -55,7 +56,7 @@ type ChartPalette = {
  * 1. 표면·테두리·글자는 무채색이다. 초록 기운을 깔았던 솔숲 팔레트는 화면 전체가
  *    물든 듯 보여 걷어냈다. 색은 뜻이 있는 자리에만 쓴다.
  * 2. 증감은 국내 주식 시세처럼 상승 빨강, 하락 파랑이다.
- * 3. 강조(primary)는 색이 아니라 가장 진한 글자색이다. 초록은 로고에만 남긴다.
+ * 3. 대표색(primary)은 하나다. 로고, 고른 항목, 차트의 주인공 자료에 같이 쓴다.
  * 4. 등급 색은 색조와 함께 명도도 벌린다. 2등품 파랑과 3등품(개산품) 보라는
  *    명도가 비슷하면 적록색약에서 같은 색으로 보인다.
  *
@@ -72,16 +73,19 @@ const COLOR_TOKENS = {
     foreground: "#17181A",
     muted: "#5C6066",
     subtle: "#82868C",
-    brand: "#0F6B45",
+    brand: "#985800",
+    /** 막대·선처럼 면적이 있는 자리의 대표색 */
+    brandFill: "#D67F00",
+    brandSoft: "#F6C878",
     accent: "#A7401B",
     up: "#D0281C",
     down: "#1D64D8",
-    grade1: "#17965F",
-    grade2: "#1D50C4",
-    grade3Stopped: "#C07A00",
-    grade3Estimated: "#A964EC",
-    gradeBelow: "#C5322B",
-    mixedGrade: "#7D8983",
+    grade1: "#D67F00",
+    grade2: "#2F62CC",
+    grade3Stopped: "#0E9488",
+    grade3Estimated: "#9A78DC",
+    gradeBelow: "#CF6259",
+    mixedGrade: "#7D8790",
   },
   dark: {
     base: "#0E0F10",
@@ -92,16 +96,18 @@ const COLOR_TOKENS = {
     foreground: "#F2F3F4",
     muted: "#A6AAB0",
     subtle: "#7B8087",
-    brand: "#52CC93",
+    brand: "#EDB53A",
+    brandFill: "#EDB53A",
+    brandSoft: "#6D5727",
     accent: "#E07A52",
     up: "#FF6B62",
     down: "#5B9DFF",
-    grade1: "#52CC93",
+    grade1: "#EDB53A",
     grade2: "#4C90FA",
-    grade3Stopped: "#F5B52E",
-    grade3Estimated: "#D5B5FF",
-    gradeBelow: "#F7736A",
-    mixedGrade: "#84958D",
+    grade3Stopped: "#2BB5A6",
+    grade3Estimated: "#BBA3F0",
+    gradeBelow: "#D9776E",
+    mixedGrade: "#68727C",
   },
 } as const;
 
@@ -134,12 +140,16 @@ const commonTypography = {
   overline: { fontWeight: 400 },
 };
 
-/** 차트 역할 색 — 크기는 무채색 명도로, 색은 뜻이 있는 계열에만 */
+/** 차트 역할 색 — 크기는 대표색 한 가지의 단계로, 나머지 색은 뜻이 있는 계열에만 */
 const chartPalette = (
   tokens: (typeof COLOR_TOKENS)["light" | "dark"],
   isLight: boolean
 ): ChartPalette => ({
-  weight: { main: tokens.foreground },
+  main: tokens.brandFill,
+  ramp: isLight
+    ? ["#FFEBB8", "#FBB72E", "#D67200", "#7A3200"]
+    : ["#35291A", "#84521A", "#D98F22", "#FFE394"],
+  soft: tokens.brandSoft,
   weather: isLight
     ? { rain: "#0B7FB0", temperature: "#BA7308", ground: "#1450D2" }
     : { rain: "#1C97C4", temperature: "#C08419", ground: "#6A8FE8" },
@@ -163,11 +173,10 @@ export const createAppTheme = (mode: PaletteMode) => {
     palette: {
       mode,
       primary: {
-        main: tokens.foreground,
-        dark: tokens.muted,
+        main: tokens.brand,
+        dark: tokens.brand,
         contrastText: tokens.raised,
       },
-      brand: tokens.brand,
       secondary: { main: tokens.accent },
       surface: {
         base: tokens.base,
@@ -188,9 +197,9 @@ export const createAppTheme = (mode: PaletteMode) => {
         disabled: tokens.subtle,
       },
       divider: tokens.border,
-      error: { main: tokens.gradeBelow },
-      warning: { main: tokens.grade3Stopped },
-      success: { main: tokens.brand },
+      error: { main: tokens.up },
+      warning: { main: tokens.brandFill },
+      success: { main: tokens.grade3Stopped },
       info: { main: tokens.grade2 },
     },
     typography: commonTypography,

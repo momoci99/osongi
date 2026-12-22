@@ -18,8 +18,8 @@ const Relation = ({ query, model }: RelationProps) => {
   const seriesKeys = [...new Set(model.points.map((point) => point.seriesKey))].sort((a, b) => b.localeCompare(a));
   const colorOf = (key: string) => {
     if (query.groupBy === "region") return regionColor(key);
-    if (query.groupBy === "year" && Number(key) !== latestYear) return theme.palette.text.secondary;
-    return theme.palette.primary.main;
+    if (query.groupBy === "year" && Number(key) !== latestYear) return theme.palette.chart.soft;
+    return theme.palette.chart.main;
   };
   const { containerRef, svgRef, tooltipRef, height } = useDrawRelation({ model, query, theme });
 

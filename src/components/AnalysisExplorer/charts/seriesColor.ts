@@ -30,8 +30,8 @@ export const resolveSeriesColor = (
   groupBy: AnalysisGroupBy,
   theme: Theme,
 ): string => {
-  if (series.role === "focus") return theme.palette.primary.main;
-  if (series.role === "context") return theme.palette.text.secondary;
+  if (series.role === "focus") return theme.palette.chart.main;
+  if (series.role === "context") return theme.palette.chart.main;
   switch (groupBy) {
     case "region":
       return regionColor(series.colorKey);
@@ -40,6 +40,6 @@ export const resolveSeriesColor = (
     case "union":
       return unionColor(series.colorKey);
     default:
-      return theme.palette.primary.main;
+      return theme.palette.chart.main;
   }
 };

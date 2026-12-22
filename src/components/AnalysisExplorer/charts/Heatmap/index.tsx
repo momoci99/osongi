@@ -15,17 +15,13 @@ type HeatmapProps = {
 
 /**
  * 시즌 × 날짜 히트맵.
- * 크기는 한 색조의 명도로만 인코딩한다(순차 팔레트). 물량은 쏠림이 커서 제곱근 스케일.
+ * 크기는 대표색 단계(chart.ramp)로 인코딩한다. 물량은 쏠림이 커서 제곱근 스케일.
  */
 const Heatmap = ({ query, result, onSelectSeason }: HeatmapProps) => {
   const theme = useTheme();
   const model = buildHeatmapModel(result, query);
-  const accent = theme.palette.text.primary;
-  const rampStart = d3.interpolateRgb(
-    theme.palette.surface.raised,
-    accent,
-  )(theme.palette.mode === "dark" ? HEATMAP.RAMP_START.DARK : HEATMAP.RAMP_START.LIGHT);
-  const interpolate = d3.interpolateRgb(rampStart, accent);
+  const { ramp } = theme.palette.chart;
+  const interpolate = d3.interpolateRgbBasis(ramp);
   const colorScale =
     query.metric === "unitPrice"
       ? d3.scaleSequential(interpolate).domain(model.valueDomain)
@@ -64,7 +60,7 @@ const Heatmap = ({ query, result, onSelectSeason }: HeatmapProps) => {
               width: HEATMAP.LEGEND_WIDTH,
               height: HEATMAP.LEGEND_HEIGHT,
               borderRadius: "4px",
-              background: `linear-gradient(90deg, ${rampStart}, ${accent})`,
+              background: `linear-gradient(90deg, ${ramp.join(", ")})`,
             }}
           />
           <Typography sx={{ fontSize: "0.75rem", color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>

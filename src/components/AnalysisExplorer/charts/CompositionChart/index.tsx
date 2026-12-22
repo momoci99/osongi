@@ -1,6 +1,5 @@
 import { Box, Typography, useTheme } from "@mui/material";
 import useDrawCompositionChart from "./useDrawCompositionChart";
-import gradeShade from "../gradeShade";
 import { chartTooltipSx } from "../chartTooltip";
 import { GRADE_OPTIONS } from "../../../../const/Common";
 import { buildCompositionModel } from "../../../../utils/analysisQuery/compositionModel";
@@ -40,7 +39,7 @@ const CompositionChart = ({ query, result, ongoingYear }: CompositionChartProps)
       <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 2, rowGap: 0.75, pt: 1 }}>
         {GRADE_OPTIONS.filter((option) => presentGrades.has(option.value)).map((option) => (
           <Box key={option.value} sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
-            <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: gradeShade(option.value, theme) }} />
+            <Box sx={{ width: 10, height: 10, borderRadius: "3px", bgcolor: theme.palette.chart[option.value] }} />
             <Typography component="span" sx={{ fontSize: "0.75rem", color: "text.secondary" }}>
               {option.label}
             </Typography>

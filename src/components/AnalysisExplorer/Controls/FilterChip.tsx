@@ -1,5 +1,5 @@
 import { ButtonBase } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { alpha, styled } from "@mui/material/styles";
 import type { ReactNode } from "react";
 
 type FilterChipProps = {
@@ -27,8 +27,8 @@ const ChipButton = styled(ButtonBase, { shouldForwardProp: (prop) => prop !== "s
   borderRadius: 14,
   border: "1px solid",
   borderColor: selected ? "transparent" : theme.palette.surface.border,
-  backgroundColor: selected ? theme.palette.action.selected : "transparent",
-  color: selected ? theme.palette.text.primary : theme.palette.text.secondary,
+  backgroundColor: selected ? alpha(theme.palette.primary.main, theme.palette.mode === "light" ? 0.18 : 0.22) : "transparent",
+  color: selected ? theme.palette.primary.main : theme.palette.text.secondary,
   fontSize: "0.8125rem",
   fontWeight: selected ? 700 : 500,
   whiteSpace: "nowrap",
@@ -41,7 +41,7 @@ const Dot = styled("span", { shouldForwardProp: (prop) => prop !== "active" })<{
   ({ active }) => ({ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, opacity: active ? 1 : 0.5 }),
 );
 
-/** 필터 토글 칩 — MUI Chip보다 낮고 조밀하게, 고른 칩은 회색으로 채운다 */
+/** 필터 토글 칩 — MUI Chip보다 낮고 조밀하게, 고른 칩은 옅은 대표색으로 채운다 */
 const FilterChip = ({ selected, onClick, children, dotColor, dotActive = selected }: FilterChipProps) => (
   <ChipButton selected={selected} onClick={onClick} aria-pressed={selected}>
     {dotColor ? <Dot active={dotActive} style={{ backgroundColor: dotColor }} /> : null}

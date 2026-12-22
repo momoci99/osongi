@@ -70,7 +70,7 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
     showShiftedRain,
     theme,
   });
-  const { weather, weight } = theme.palette.chart;
+  const { weather, main } = theme.palette.chart;
   const panelYears = model?.panels.map((panel) => panel.year) ?? [];
   const normals = useWeatherNormals(files, panelYears);
   const selectedPanel = model?.panels.find((panel) => panel.year === normals.model?.selectedYear);
@@ -145,7 +145,7 @@ const WeatherChartBody = ({ result, stations }: WeatherChartBodyProps) => {
           pt: 1.25,
         }}
       >
-        <LegendSwatch color={weight.main} label="일 공판량" variant="bar" />
+        <LegendSwatch color={main} label="일 공판량" variant="bar" />
         <LegendSwatch color={weather.rain} label="일 강수량" variant="bar" />
         {showShiftedRain ? (
           <LegendSwatch

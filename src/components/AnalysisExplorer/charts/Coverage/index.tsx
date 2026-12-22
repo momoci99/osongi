@@ -13,9 +13,8 @@ type CoverageProps = {
 const Coverage = ({ coverage }: CoverageProps) => {
   const theme = useTheme();
   const maxValue = Math.max(...coverage.cells.map((cell) => cell.tradingDays), 0);
-  const rampStart = d3.interpolateRgb(theme.palette.surface.raised, theme.palette.text.secondary)(COVERAGE_MATRIX.RAMP_START);
-  const interpolate = d3.interpolateRgb(rampStart, theme.palette.text.secondary);
-  const colorScale = d3.scaleSequential(interpolate).domain([0, Math.max(1, maxValue)]);
+  const { ramp } = theme.palette.chart;
+  const colorScale = d3.scaleSequential(d3.interpolateRgbBasis(ramp)).domain([0, Math.max(1, maxValue)]);
   const { containerRef, svgRef, tooltipRef } = useDrawCoverage({ coverage, colorScale: (value) => colorScale(value), theme });
 
   return (
@@ -27,7 +26,7 @@ const Coverage = ({ coverage }: CoverageProps) => {
       <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5, pt: 1.25 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Typography sx={{ color: "text.secondary", fontSize: "0.75rem" }}>공판일 적음 → 많음</Typography>
-          <Box sx={{ width: COVERAGE_MATRIX.LEGEND_WIDTH, height: COVERAGE_MATRIX.LEGEND_HEIGHT, borderRadius: "4px", background: `linear-gradient(90deg, ${rampStart}, ${theme.palette.text.secondary})` }} />
+          <Box sx={{ width: COVERAGE_MATRIX.LEGEND_WIDTH, height: COVERAGE_MATRIX.LEGEND_HEIGHT, borderRadius: "4px", background: `linear-gradient(90deg, ${ramp.join(", ")})` }} />
         </Box>
         <Typography sx={{ color: "text.disabled", fontSize: "0.75rem" }}>빈칸은 해당 시즌 공판 없음</Typography>
       </Box>

@@ -95,7 +95,7 @@ const useDrawPriceHistory = ({
       root
         .append("path")
         .attr("fill", "none")
-        .attr("stroke", theme.palette.text.primary)
+        .attr("stroke", theme.palette.chart.main)
         .attr("stroke-width", LAYOUT.LINE_WIDTH)
         .attr("stroke-linejoin", "round")
         .attr("stroke-linecap", "round")
@@ -113,7 +113,7 @@ const useDrawPriceHistory = ({
         .attr("cx", x(new Date(lastDate)))
         .attr("cy", y(lastPrice))
         .attr("r", LAYOUT.TODAY_RADIUS)
-        .attr("fill", changePercent === null ? theme.palette.text.primary : trendColor(theme, changePercent))
+        .attr("fill", changePercent === null ? theme.palette.chart.main : trendColor(theme, changePercent))
         .attr("stroke", theme.palette.background.paper)
         .attr("stroke-width", LAYOUT.LINE_WIDTH);
 

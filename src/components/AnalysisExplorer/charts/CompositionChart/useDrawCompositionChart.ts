@@ -7,7 +7,6 @@ import { COMPOSITION_CHART, ONGOING_SEASON_LABEL, RANK_CHART } from "../../../..
 import { GradeKeyToKorean } from "../../../../const/Common";
 import { hideTooltip, placeTooltip } from "../chartTooltip";
 import readableInk from "../../../../utils/d3/readableInk";
-import gradeShade from "../gradeShade";
 import { renderTooltipHtml } from "../lineTooltip";
 import { formatAxisValue, formatQuantity, formatShare } from "../../../../utils/analysisQuery/format";
 import type { CompositionColumn } from "../../../../utils/analysisQuery/compositionModel";
@@ -124,7 +123,7 @@ const useDrawCompositionChart = ({ columns, axis, granularity, ongoingYear, them
           Math.max(0, y(segment.offset) - y(segment.offset + segment.share) - COMPOSITION_CHART.SEGMENT_GAP),
         )
         .attr("rx", COMPOSITION_CHART.BAR_RADIUS)
-        .attr("fill", (segment) => gradeShade(segment.grade, theme));
+        .attr("fill", (segment) => theme.palette.chart[segment.grade]);
 
       segments
         .filter(
@@ -139,7 +138,7 @@ const useDrawCompositionChart = ({ columns, axis, granularity, ongoingYear, them
         .attr("text-anchor", "middle")
         .attr("font-size", scaleFont(COMPOSITION_CHART.FONT_SIZE - 1))
         .attr("font-weight", 700)
-        .attr("fill", (segment) => readableInk(gradeShade(segment.grade, theme), theme))
+        .attr("fill", (segment) => readableInk(theme.palette.chart[segment.grade], theme))
         .attr("pointer-events", "none")
         .style("font-variant-numeric", "tabular-nums")
         .text((segment) => `${Math.round(segment.share * RANK_CHART.PERCENT)}`);
@@ -159,7 +158,7 @@ const useDrawCompositionChart = ({ columns, axis, granularity, ongoingYear, them
               return {
                 key: segment.grade,
                 label: GradeKeyToKorean[segment.grade],
-                color: gradeShade(segment.grade, theme),
+                color: theme.palette.chart[segment.grade],
                 value: `${share.value}${share.unit}`,
                 detail: `${quantity.value}${quantity.unit}`,
                 lowSample: false,

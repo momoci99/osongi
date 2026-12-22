@@ -89,7 +89,7 @@ const useDrawRankChart = ({ items, metric, showChange, fadeLowSample, colorOf, t
         .attr("width", (item) => Math.max(RANK_CHART.BAR_RADIUS * 2, x(item.value)))
         .attr("height", RANK_CHART.BAR_THICKNESS)
         .attr("rx", RANK_CHART.BAR_RADIUS)
-        .attr("fill", theme.palette.surface.borderStrong)
+        .attr("fill", theme.palette.chart.main)
         .append("title")
         .text((item) => `${item.label} ${formatMetricText(metric, item.value)} · 공판 ${item.tradingDays}일`);
 

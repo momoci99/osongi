@@ -59,7 +59,7 @@ describe("createAppTheme", () => {
 
     it.each(["light", "dark"] as const)("%s 등급·역할 색이 카드 위에서 3:1을 넘는다", (mode) => {
       const { chart, surface } = createAppTheme(mode).palette;
-      const marks = [...GRADE_KEYS.map((key) => chart[key]), chart.weight.main];
+      const marks = [...GRADE_KEYS.map((key) => chart[key]), chart.main];
 
       for (const color of marks) expect(contrast(color, surface.raised)).toBeGreaterThan(3);
     });
@@ -92,11 +92,19 @@ describe("createAppTheme", () => {
   });
 
   describe("강조 색", () => {
-    it("강조는 색조가 없는 글자색이고, 그 위 글자가 읽힌다", () => {
+    it("대표색은 글자로도, 그 위에 얹은 글자로도 읽힌다", () => {
       for (const mode of ["light", "dark"] as const) {
-        const { primary, text } = createAppTheme(mode).palette;
-        expect(primary.main).toBe(text.primary);
+        const { primary, surface } = createAppTheme(mode).palette;
+        expect(contrast(primary.main, surface.raised)).toBeGreaterThan(4.5);
         expect(contrast(primary.contrastText, primary.main)).toBeGreaterThan(4.5);
+      }
+    });
+
+    it("크기 단계 색은 바탕에서 한 방향으로만 멀어진다", () => {
+      for (const mode of ["light", "dark"] as const) {
+        const { chart, surface } = createAppTheme(mode).palette;
+        const steps = chart.ramp.map((color) => contrast(color, surface.raised));
+        expect(steps).toEqual([...steps].sort((a, b) => a - b));
       }
     });
 

@@ -157,7 +157,7 @@ const ScopeRankList = ({
                   <Box component="td" sx={{ ...cellSx, ...barCellSx }}>
                     <Box
                       data-testid="rank-bar"
-                      sx={{ height: SCOPE_RANK_BAR.HEIGHT, borderRadius: SCOPE_RANK_BAR.RADIUS, bgcolor: "surface.borderStrong" }}
+                      sx={{ height: SCOPE_RANK_BAR.HEIGHT, borderRadius: SCOPE_RANK_BAR.RADIUS, bgcolor: "chart.soft" }}
                       style={{ width: `${Math.max(SCOPE_RANK_BAR.MIN_PERCENT, (valueOf(item) / max) * PERCENT)}%` }}
                     />
                   </Box>

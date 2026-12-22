@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import gradeShade from "../../../components/AnalysisExplorer/charts/gradeShade";
 import { GRADE_OPTIONS } from "../../../const/Common";
 import { createAppTheme } from "../../../theme";
 import readableInk, { contrastRatio } from "../readableInk";
@@ -14,15 +13,8 @@ describe.each(["light", "dark"] as const)("%s 화면", (mode) => {
 
   it("모든 등급 조각 위 숫자가 읽힌다", () => {
     for (const { value } of GRADE_OPTIONS) {
-      const fill = gradeShade(value, theme);
+      const fill = theme.palette.chart[value];
       expect(contrastRatio(fill, readableInk(fill, theme))).toBeGreaterThan(4);
-    }
-  });
-
-  it("이웃한 등급끼리 명도가 구분된다", () => {
-    const fills = GRADE_OPTIONS.map(({ value }) => gradeShade(value, theme));
-    for (const [index, fill] of fills.slice(1).entries()) {
-      expect(contrastRatio(fills[index], fill)).toBeGreaterThan(1.2);
     }
   });
 });

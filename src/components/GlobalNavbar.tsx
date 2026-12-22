@@ -100,7 +100,7 @@ const GlobalNavbar = () => {
             sx={{ fontWeight: 700, cursor: "pointer", mr: 1.5, whiteSpace: "nowrap" }}
             onClick={() => navigate("/")}
           >
-            <Box component="span" sx={{ color: theme.palette.brand }}>
+            <Box component="span" sx={{ color: theme.palette.primary.main }}>
               오
             </Box>
             <Box component="span" sx={{ color: theme.palette.text.primary }}>

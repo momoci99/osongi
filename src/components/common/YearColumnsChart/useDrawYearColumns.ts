@@ -71,7 +71,7 @@ const useDrawYearColumns = ({
       const isSelected = (year: number) => year === selectedYear;
       const top = (stat: SeasonStat) => y(metricValue(stat, metric));
       const columnColor = (year: number) =>
-        isSelected(year) ? theme.palette.text.primary : theme.palette.surface.borderStrong;
+        isSelected(year) ? theme.palette.chart.main : theme.palette.chart.soft;
 
       root
         .append("line")
