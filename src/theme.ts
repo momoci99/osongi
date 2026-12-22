@@ -4,10 +4,8 @@ import type { PaletteMode } from "@mui/material/styles";
 /**
  * 표면 계단.
  *
- * 이전 팔레트는 배경(#171412)·카드(#211E1A)·테두리(#2C2520)의 명암비가 모두 1.1대라
- * 세 층이 한 덩어리로 읽혔다. 다크 저휘도 구간에서는 WCAG 명암비가 압축돼
- * 배경끼리의 수치를 올리는 데 한계가 있으므로, 계층은 **테두리가 만든다**.
- * border/raised 명암비를 1.10 → 1.60으로 끌어올려 카드 경계를 실제로 보이게 한다.
+ * 다크 저휘도 구간에서는 WCAG 명암비가 압축돼 배경끼리의 수치를 올리는 데 한계가 있다.
+ * 그래서 계층은 테두리가 만든다 (border/raised 1.6 안팎 유지).
  */
 declare module "@mui/material/styles" {
   interface Palette {
@@ -36,7 +34,7 @@ type ChartPalette = {
   /** 날씨 뷰 — 기온 밴드·지면온도 선은 한 영역에 겹치므로 서로 구분되게 검증했다 (dataviz validate_palette) */
   weather: { rain: string; temperature: string; ground: string };
   price: { main: string; light: string; dark: string };
-  /** 대형 산불 표식 — 공판량(초록)·단가(파랑)와 겹치지 않는 주홍 */
+  /** 대형 산불 표식 — 공판량(초록)·단가(송이색)와 겹치지 않는 주홍 */
   fire: string;
   up: string;
   down: string;
@@ -49,64 +47,73 @@ type ChartPalette = {
 };
 
 /**
- * Modern Forest 색상 토큰.
+ * 솔숲 색상 토큰.
  *
- * 소나무와 송이버섯에서 초록·갈색을 가져오되, 두 계열이 서로 남처럼 놀지 않도록
- * 두 가지를 지킨다.
+ * 이전 팔레트는 바닥·카드·테두리·보조 글자가 모두 갈색이라, 그 위에 올린
+ * 초록·파랑 데이터가 보색 위에서 탁해 보였다. 송이가 나는 솔숲에서 색을 다시 가져온다.
  *
- * 1. 배경 갈색의 채도를 12% → 16~18%로 올려 갈색이 실제로 갈색으로 읽히게 한다.
- * 2. 초록을 형광 민트(H142 S71%)에서 침엽수 초록(H150 S46%)으로 낮춰
- *    갈색 배경(H26)과 같은 화면에서 튀지 않게 한다.
+ * 1. 표면은 솔잎 그늘(H160 부근)의 저채도 녹색. 데이터 색이 갈색에 물들지 않는다.
+ * 2. 본문은 송이 속살의 아이보리. 표면과 온도 차가 나서 숫자가 먼저 읽힌다.
+ * 3. 물량은 솔 초록, 단가는 송이색으로 역할을 고정한다. 단가가 파랑이던 때는
+ *    2등품 파랑과 같은 색이라 의미가 겹쳤다.
+ * 4. 등급 색은 색조와 함께 명도도 벌린다. 2등품 파랑과 3등품(개산품) 보라는
+ *    명도가 비슷하면 적록색약에서 같은 색으로 보인다.
  *
- * accent(송이 갓 적갈색)는 지역 식별 색과 겹치지 않도록 H16에 둔다.
- * 경북이 H28을 쓰므로 accent 를 도트·막대 근처에서 쓰면 지역색으로 오독된다.
+ * accent(송이 갓 적갈색)는 경북 지역색(H28)과 겹치지 않게 H16 부근에 둔다.
  */
-const MODERN_FOREST = {
+const PINE_FOREST = {
   light: {
-    /**
-     * 라이트에서는 카드가 바닥보다 **밝아야** 떠 보인다.
-     * 이전에는 바닥(#FAFAF9)이 카드(#F7F6F4)보다 밝아 계단이 뒤집혀 있었다.
-     */
-    base: "#F8F7F6",
+    /** 라이트에서는 카드가 바닥보다 밝아야 떠 보인다 */
+    base: "#F1F5F2",
     raised: "#FFFFFF",
     overlay: "#FFFFFF",
-    border: "#E6E3E0",
-    borderStrong: "#D1CCC7",
-    foreground: "#1D1916",
-    muted: "#746B63",
-    subtle: "#948C84",
-    primary: "#196B42",
-    primaryDim: "#278657",
+    border: "#DAE3DD",
+    borderStrong: "#BBC8C0",
+    foreground: "#14201B",
+    muted: "#55655D",
+    subtle: "#7A8981",
+    primary: "#0F6B45",
+    primaryDim: "#0A4F33",
     accent: "#A7401B",
-    up: "#BA7308",
+    up: "#A86400",
     down: "#087E9B",
-    grade1: "#1B7447",
-    grade2: "#1450D2",
-    grade3Stopped: "#C47908",
-    grade3Estimated: "#6E2FDA",
-    gradeBelow: "#D52020",
-    mixedGrade: "#A69E96",
+    weightLight: "#7CC7A2",
+    weightDark: "#0A4F33",
+    price: "#6B4226",
+    priceLight: "#B8957C",
+    priceDark: "#4A2C18",
+    grade1: "#17965F",
+    grade2: "#1D50C4",
+    grade3Stopped: "#C07A00",
+    grade3Estimated: "#A964EC",
+    gradeBelow: "#C5322B",
+    mixedGrade: "#7D8983",
   },
   dark: {
-    base: "#110E0C",
-    raised: "#211B18",
-    overlay: "#302A24",
-    border: "#453D35",
-    borderStrong: "#5D544B",
-    foreground: "#F9F8F5",
-    muted: "#A6988C",
-    subtle: "#7D6F64",
-    primary: "#4CBD85",
-    primaryDim: "#35825C",
-    accent: "#D36B45",
-    up: "#F7C23B",
-    down: "#3ECDEA",
-    grade1: "#69D39E",
-    grade2: "#63A1EE",
-    grade3Stopped: "#F4B434",
-    grade3Estimated: "#AA86EA",
-    gradeBelow: "#EF6C6C",
-    mixedGrade: "#766A60",
+    base: "#0B1210",
+    raised: "#141E1B",
+    overlay: "#1E2B27",
+    border: "#32433D",
+    borderStrong: "#4A5F57",
+    foreground: "#F6F2E9",
+    muted: "#A2B0A9",
+    subtle: "#74857D",
+    primary: "#52CC93",
+    primaryDim: "#2B8A60",
+    accent: "#E07A52",
+    up: "#FFC650",
+    down: "#4BCFEA",
+    weightLight: "#93E3BD",
+    weightDark: "#2B8A60",
+    price: "#F2DFC0",
+    priceLight: "#FBF0DC",
+    priceDark: "#CDB48C",
+    grade1: "#52CC93",
+    grade2: "#4C90FA",
+    grade3Stopped: "#F5B52E",
+    grade3Estimated: "#D5B5FF",
+    gradeBelow: "#F7736A",
+    mixedGrade: "#84958D",
   },
 } as const;
 
@@ -138,17 +145,21 @@ const commonTypography = {
   overline: { fontWeight: 400 },
 };
 
-/** 차트 색은 팔레트 초록·파랑 계열을 그대로 잇는다 */
+/** 차트 역할 색 — 물량은 솔 초록, 단가는 송이색 */
 const chartPalette = (
-  tokens: (typeof MODERN_FOREST)["light" | "dark"],
+  tokens: (typeof PINE_FOREST)["light" | "dark"],
   isLight: boolean
 ): ChartPalette => ({
-  weight: isLight
-    ? { main: "#196B42", light: "#7FC9A2", dark: "#0F4A2D" }
-    : { main: "#4CBD85", light: "#8FDCB7", dark: "#35825C" },
-  price: isLight
-    ? { main: "#1450D2", light: "#93B4F5", dark: "#0E3A9B" }
-    : { main: "#63A1EE", light: "#A6C7F5", dark: "#3F79C4" },
+  weight: {
+    main: tokens.primary,
+    light: tokens.weightLight,
+    dark: tokens.weightDark,
+  },
+  price: {
+    main: tokens.price,
+    light: tokens.priceLight,
+    dark: tokens.priceDark,
+  },
   weather: isLight
     ? { rain: "#0B7FB0", temperature: "#BA7308", ground: "#1450D2" }
     : { rain: "#1C97C4", temperature: "#C08419", ground: "#6A8FE8" },
@@ -166,7 +177,7 @@ const chartPalette = (
 /** 테마 생성 함수 */
 export const createAppTheme = (mode: PaletteMode) => {
   const isLight = mode === "light";
-  const tokens = isLight ? MODERN_FOREST.light : MODERN_FOREST.dark;
+  const tokens = isLight ? PINE_FOREST.light : PINE_FOREST.dark;
 
   return createTheme({
     palette: {
@@ -212,7 +223,7 @@ export const createAppTheme = (mode: PaletteMode) => {
       MuiPaper: {
         styleOverrides: {
           /**
-           * MUI 기본 elevation 은 흰색 오버레이를 깔아 갈색 표면을 회색으로 바꾼다.
+           * MUI 기본 elevation 은 흰색 오버레이를 깔아 표면 색을 회색으로 바꾼다.
            * 오버레이를 끄고 계층은 surface 토큰과 테두리로 만든다.
            */
           root: { backgroundImage: "none" },

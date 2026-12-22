@@ -100,6 +100,45 @@ class DataLoaderService {
     }
   }
 
+  /** 서버 버전이 다르면 갱신한다. 서버에 닿지 못해도 멀쩡한 로컬 데이터로 계속 쓴다 */
+  private async updateIfServerChanged(
+    localMetadata: DatasetMetadata,
+  ): Promise<void> {
+    try {
+      console.log("🔍 로컬 데이터 오래됨, 서버 버전 확인 중...");
+      const serverInfo = await fetchServerVersion();
+      console.log(`🌐 서버 버전: ${serverInfo.version}`);
+      console.log(`📦 로컬 버전: ${localMetadata.version}`);
+
+      if (localMetadata.version !== serverInfo.version) {
+        console.log("🔄 버전 차이 발견 - 데이터 업데이트");
+        await this.performIncrementalUpdate(localMetadata, serverInfo);
+      } else {
+        console.log("✅ 로컬 데이터 최신 상태 - 업데이트 불필요");
+      }
+    } catch (error) {
+      console.warn("서버 접근 실패, 로컬 데이터 사용:", error);
+    }
+  }
+
+  /**
+   * 못 쓰는 로컬 데이터를 새로 받는다.
+   * 되돌아갈 로컬 데이터가 없으므로 실패는 삼키지 않고 오류 화면으로 보낸다.
+   */
+  private async replaceInvalidData(
+    localMetadata: DatasetMetadata,
+  ): Promise<void> {
+    const localDbVersion = localMetadata.dbVersion || "1.0.0";
+
+    if (localDbVersion !== CURRENT_DB_VERSION) {
+      console.log("🔄 DB 스키마 버전 변경 감지 - 완전 DB 초기화 후 재다운로드");
+      await performDatabaseReset();
+    } else {
+      console.log("🔧 데이터 무결성 오류 - 전체 재다운로드");
+    }
+    await this.performFullUpdate();
+  }
+
   /** 초기화 (앱 시작 시 한 번 호출) */
   async initialize(): Promise<void> {
     if (this.loadingState.isInitialized) {
@@ -127,54 +166,26 @@ class DataLoaderService {
           `📦 로컬 데이터 발견: ${localMetadata.totalRecords}개 레코드 (${localMetadata.version})`,
         );
 
-        try {
-          const localAge =
-            Date.now() - new Date(localMetadata.lastUpdated).getTime();
-          const isDev = process.env.NODE_ENV === "development";
-          const maxAge = isDev ? 5 * 60 * 1000 : 60 * 60 * 1000;
+        const localAge =
+          Date.now() - new Date(localMetadata.lastUpdated).getTime();
+        const isDev = process.env.NODE_ENV === "development";
+        const maxAge = isDev ? 5 * 60 * 1000 : 60 * 60 * 1000;
 
-          if (localAge < maxAge) {
-            console.log(
-              `✅ 로컬 데이터 최신 (${Math.round(
-                localAge / 1000 / 60,
-              )}분 전) - 서버 체크 및 무결성 검증 생략`,
-            );
-            this.applyMetadata(localMetadata);
-            this.notifyStateChange();
-            console.log("🎉 데이터 초기화 완료 (빠른 경로)");
-            return;
-          } else {
-            const isDataValid = await validateLocalData(localMetadata);
-            if (!isDataValid) {
-              const localDbVersion = localMetadata.dbVersion || "1.0.0";
+        if (localAge < maxAge) {
+          console.log(
+            `✅ 로컬 데이터 최신 (${Math.round(
+              localAge / 1000 / 60,
+            )}분 전) - 서버 체크 및 무결성 검증 생략`,
+          );
+          this.applyMetadata(localMetadata);
+          console.log("🎉 데이터 초기화 완료 (빠른 경로)");
+          return;
+        }
 
-              if (localDbVersion !== CURRENT_DB_VERSION) {
-                console.log(
-                  "🔄 DB 스키마 버전 변경 감지 - 완전 DB 초기화 후 재다운로드",
-                );
-                await performDatabaseReset();
-              } else {
-                console.log("🔧 데이터 무결성 오류 - 전체 재다운로드");
-              }
-
-              await this.performFullUpdate();
-              return;
-            }
-
-            console.log("🔍 로컬 데이터 오래됨, 서버 버전 확인 중...");
-            const serverInfo = await fetchServerVersion();
-            console.log(`🌐 서버 버전: ${serverInfo.version}`);
-            console.log(`📦 로컬 버전: ${localMetadata.version}`);
-
-            if (localMetadata.version !== serverInfo.version) {
-              console.log("🔄 버전 차이 발견 - 데이터 업데이트");
-              await this.performIncrementalUpdate(localMetadata, serverInfo);
-            } else {
-              console.log("✅ 로컬 데이터 최신 상태 - 업데이트 불필요");
-            }
-          }
-        } catch (error) {
-          console.warn("서버 접근 실패, 로컬 데이터 사용:", error);
+        if (await validateLocalData(localMetadata)) {
+          await this.updateIfServerChanged(localMetadata);
+        } else {
+          await this.replaceInvalidData(localMetadata);
         }
       }
 

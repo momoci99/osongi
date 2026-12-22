@@ -1,5 +1,6 @@
 import * as d3 from "d3";
 import type { WeeklyPriceDatum } from "../../../types/data";
+import { sortGradeKeys } from "../../../utils/chartUtils";
 
 export type ChartMode = "price" | "quantity";
 
@@ -60,18 +61,17 @@ export const getSortedUniqueDates = (
  */
 export const getSortedGradeKeys = (
   data: ParsedWeeklyPriceDatum[]
-): string[] => Array.from(new Set(data.map((datum) => datum.gradeKey))).sort();
+): string[] => sortGradeKeys(data.map((datum) => datum.gradeKey));
 
 /**
  * 날짜와 등급 기준으로 선형 차트용 시리즈를 생성합니다.
+ * 색은 배열 순서가 아니라 등급 키로 찾아, 빠진 등급이 있어도 표와 어긋나지 않습니다.
  */
 export const buildWeeklySeries = (
   data: ParsedWeeklyPriceDatum[],
   gradeKeys: string[],
-  colors: readonly string[]
+  colorByGrade: Record<string, string>
 ): WeeklyToggleSeries[] => {
-  const colorScale = d3.scaleOrdinal<string, string>().domain(gradeKeys).range(colors);
-
   return gradeKeys
     .map((gradeKey) => {
       const points = data
@@ -91,7 +91,7 @@ export const buildWeeklySeries = (
 
       return {
         gradeKey,
-        color: colorScale(gradeKey),
+        color: colorByGrade[gradeKey],
         points,
       };
     })

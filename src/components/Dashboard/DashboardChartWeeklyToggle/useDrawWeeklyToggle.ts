@@ -3,7 +3,8 @@ import * as d3 from "d3";
 import type { Theme } from "@mui/material/styles";
 import { GradeKeyToKorean } from "../../../const/Common";
 import type { WeeklyPriceDatum } from "../../../types/data";
-import { getGradeColorArray } from "../../../utils/chartUtils";
+import { KRW_TEN_THOUSAND_UNIT } from "../../../const/Units";
+import { getGradeColorMap } from "../../../utils/chartUtils";
 import { createD3Tooltip, removeD3Tooltip } from "../../../utils/d3Tooltip";
 import { addDropShadowFilter } from "../../../utils/d3/dropShadowFilter";
 import {
@@ -82,7 +83,7 @@ export const useDrawWeeklyToggle = ({
     const series = buildWeeklySeries(
       processedData,
       gradeKeys,
-      getGradeColorArray(theme),
+      getGradeColorMap(theme),
     );
 
     const xScale = d3
@@ -147,7 +148,7 @@ export const useDrawWeeklyToggle = ({
       .axisLeft(yScale)
       .tickFormat((value) =>
         chartMode === "price"
-          ? `${Math.round(value as number).toLocaleString()}원`
+          ? `${((value as number) / KRW_TEN_THOUSAND_UNIT).toLocaleString()}만`
           : `${Math.round(value as number).toLocaleString()}kg`,
       )
       .ticks(yTickCount);

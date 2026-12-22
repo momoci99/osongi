@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07T13:48:46.060Z",
+  "generatedAt": "2026-12-22T14:45:20.566Z",
   "latestDate": "2026-10-30",
   "latestDaily": {
     "totalQuantityTodayKg": 3.47,
@@ -120,18 +120,6 @@
     "previousDayComparison": {
       "previousDate": "2026-10-29",
       "gradeChanges": [
-        {
-          "gradeKey": "grade1",
-          "currentPrice": 2200000,
-          "previousPrice": 0,
-          "changePercent": 0
-        },
-        {
-          "gradeKey": "grade2",
-          "currentPrice": 2100000,
-          "previousPrice": 0,
-          "changePercent": 0
-        },
         {
           "gradeKey": "grade3Estimated",
           "currentPrice": 1600000,

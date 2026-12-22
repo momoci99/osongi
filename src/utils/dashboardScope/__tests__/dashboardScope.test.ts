@@ -61,7 +61,7 @@ describe("resolveDashboardScope", () => {
     const scope = resolve(null);
 
     expect(scope.label).toBe("전국");
-    expect(scope.gradeRows).toBe(latestDaily.gradeBreakdown);
+    expect(scope.gradeRows).toEqual(latestDaily.gradeBreakdown);
     expect(scope.dayComparison).toBe(nationalComparison);
     expect(scope.kpis.map((k) => [k.title, k.content])).toEqual([
       ["전국 총 판매량", "100"],

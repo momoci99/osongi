@@ -4,6 +4,7 @@ import type {
   SeasonSummary,
   RegionSeasonSummary,
 } from "../../../types/seasonOff";
+import formatWon from "../../../utils/formatWon";
 import { KILOGRAMS_PER_TON, WON_PER_EOK } from "../../../const/Units";
 
 type SeasonSummaryCardsProps = {
@@ -86,7 +87,7 @@ const SeasonSummaryCards = ({
             </Typography>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {summary.highestPrice
-                ? summary.highestPrice.price.toLocaleString()
+                ? formatWon(summary.highestPrice.price)
                 : "—"}
               <Typography
                 component="span"
@@ -108,7 +109,7 @@ const SeasonSummaryCards = ({
             </Typography>
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {summary.lowestPrice
-                ? summary.lowestPrice.price.toLocaleString()
+                ? formatWon(summary.lowestPrice.price)
                 : "—"}
               <Typography
                 component="span"

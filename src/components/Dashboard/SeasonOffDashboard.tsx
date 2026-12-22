@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import useSeasonOffData from "../../hooks/useSeasonOffData";
+import { FIRST_AUCTION_RANGE_LABEL } from "../../const/Numbers";
 import { daysUntilNextSeason } from "../../utils/isInSeason";
 import SeasonSummaryCards from "./SeasonOff/SeasonSummaryCards";
 import YearlyTrendBars from "./SeasonOff/YearlyTrendBars";
@@ -27,31 +28,38 @@ const CountdownCard = ({ daysLeft }: CountdownCardProps) => {
 
   return (
     <Card
+      variant="outlined"
       sx={(theme) => ({
         mb: 3,
         borderRadius: "0.75rem",
-        /** 카드가 팔레트 밖 초록(MUI 기본 green 800)을 쓰고 있어 로고 색과 어긋났다 */
-        color: theme.palette.primary.contrastText,
-        backgroundColor: theme.palette.primary.dark,
-        backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-        boxShadow: `0 12px 32px ${alpha(theme.palette.primary.dark, 0.32)}`,
+        borderColor: alpha(theme.palette.primary.main, 0.4),
+        backgroundColor: alpha(theme.palette.primary.main, 0.1),
       })}
     >
-      <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
-        <Typography
-          variant="overline"
-          sx={{ color: "rgba(255,255,255,0.76)", letterSpacing: "0.08em" }}
-        >
+      <CardContent
+        sx={{
+          p: 2.5,
+          "&:last-child": { pb: 2.5 },
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          columnGap: 2,
+          rowGap: 0.5,
+          wordBreak: "keep-all",
+        }}
+      >
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           다음 송이 시즌
         </Typography>
-        <Typography variant="h4" sx={{ fontWeight: 700, lineHeight: 1.1 }}>
+        <Typography
+          variant="h4"
+          sx={{ fontWeight: 700, lineHeight: 1.1, color: "primary.main" }}
+        >
           D-{daysLeft}
         </Typography>
-        <Typography
-          variant="body2"
-          sx={{ mt: 0.75, color: "rgba(255,255,255,0.88)" }}
-        >
-          8월 1일 시작 예상일까지 남은 기간입니다.
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
+          9월 1일 기준입니다. 2013년 이후 첫 공판은 {FIRST_AUCTION_RANGE_LABEL}{" "}
+          사이에 열렸습니다.
         </Typography>
       </CardContent>
     </Card>

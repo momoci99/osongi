@@ -504,7 +504,9 @@ if (latestDateStr) {
       for (const cur of currentBreakdown) {
         const prev = prevGradeAgg[cur.gradeKey];
         const prevPrice = prev && prev.qty > 0 ? prev.priceWeightedSum / prev.qty : 0;
-        const changePercent = prevPrice > 0 ? ((cur.unitPriceWon - prevPrice) / prevPrice) * 100 : 0;
+        /** 직전 거래일에 없던 등급은 비교할 값이 없다. 0%로 두면 "변동 없음"으로 읽힌다 */
+        if (prevPrice <= 0) continue;
+        const changePercent = ((cur.unitPriceWon - prevPrice) / prevPrice) * 100;
         gradeChanges.push({
           gradeKey: cur.gradeKey,
           currentPrice: cur.unitPriceWon,

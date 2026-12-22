@@ -50,10 +50,10 @@ describe("MonthlyPatternList", () => {
   });
 
   it("가격을 로케일 포맷으로 표시한다", () => {
-    const patterns = [createPattern(10, 150000, 5000)];
+    const patterns = [createPattern(10, 150000.31, 5000)];
 
     render(<MonthlyPatternList patterns={patterns} />);
 
-    expect(screen.getByText(/150,000/)).toBeInTheDocument();
+    expect(screen.getByText(/150,000원/)).toBeInTheDocument();
   });
 });

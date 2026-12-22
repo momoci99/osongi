@@ -1,13 +1,15 @@
 import { Box, Container, Grid, Skeleton } from "@mui/material";
 import { useSettingsStore } from "../stores/useSettingsStore";
 import useDashboardManifests from "../hooks/useDashboardManifests";
+import usePriceContext from "../hooks/usePriceContext";
 import usePageMeta from "../hooks/usePageMeta";
 import { PAGE_META } from "../const/Seo";
 import isInSeason from "../utils/isInSeason";
 import { resolveDashboardScope, tradedUnionsOf } from "../utils/dashboardScope";
+import { TEST_IDS } from "../test-ids";
+import RegionOnboarding from "../components/RegionOnboarding";
 import DashboardHeader from "../components/Dashboard/DashboardHeader";
-import RegionBreakdownTable from "../components/Dashboard/RegionBreakdownTable";
-import DashboardKpiRow from "../components/Dashboard/DashboardKpiRow";
+import TodayPrice from "../components/Dashboard/TodayPrice";
 import DashboardCharts from "../components/Dashboard/DashboardCharts";
 import SeasonOffDashboard from "../components/Dashboard/SeasonOffDashboard";
 
@@ -17,6 +19,7 @@ const Dashboard = () => {
   const myRegion = useSettingsStore((s) => s.myRegion);
   const myUnion = useSettingsStore((s) => s.myUnion);
   const { data, isRefreshing, handleRefresh } = useDashboardManifests();
+  const priceContext = usePriceContext(data?.dailyData.latestDate);
 
   if (!data) {
     return (
@@ -39,7 +42,12 @@ const Dashboard = () => {
 
   if (!inSeason) {
     return (
-      <Container maxWidth="lg" sx={{ pt: 2, pb: 4 }}>
+      <Container
+        maxWidth="lg"
+        data-testid={TEST_IDS.APP_CONTENT}
+        sx={{ pt: 2, pb: 4 }}
+      >
+        <RegionOnboarding />
         <DashboardHeader
           latestDate={latestDate}
           isRefreshing={isRefreshing}
@@ -60,7 +68,12 @@ const Dashboard = () => {
   });
 
   return (
-    <Container maxWidth="lg" sx={{ pt: 2, pb: 4 }}>
+    <Container
+      maxWidth="lg"
+      data-testid={TEST_IDS.APP_CONTENT}
+      sx={{ pt: 2, pb: 4 }}
+    >
+      <RegionOnboarding />
       <Box sx={{ mb: 3 }}>
         <DashboardHeader
           latestDate={latestDate}
@@ -69,22 +82,10 @@ const Dashboard = () => {
           inSeason={true}
           tradedUnions={tradedUnionsOf(latestDaily)}
         />
-        <RegionBreakdownTable
-          scopeLabel={scope.label}
-          latestDate={latestDate}
-          regionData={scope.gradeRows}
-          dayComparison={scope.dayComparison}
-        />
+        <TodayPrice scope={scope} latestDate={latestDate} context={priceContext} />
       </Box>
 
-      <DashboardKpiRow kpis={scope.kpis} latestDate={latestDate} />
-
-      <DashboardCharts
-        scopeLabel={scope.label}
-        gradeBreakdown={scope.gradeRows}
-        weeklyData={scope.weekly}
-        latestDate={latestDate}
-      />
+      <DashboardCharts scopeLabel={scope.label} weeklyData={scope.weekly} />
     </Container>
   );
 };

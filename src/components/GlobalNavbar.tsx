@@ -18,16 +18,18 @@ const GITHUB_REPO_URL = "https://github.com/momoci99/osongi";
 import { useNavigate, useLocation } from "react-router";
 import { TEST_IDS } from "../test-ids";
 import { useSettingsStore } from "../stores/useSettingsStore";
-import { useDataLoader } from "../hooks/useAuctionData";
+import useLatestAuctionDate from "../hooks/useLatestAuctionDate";
 import NavItems from "./Navbar/NavItems";
 import DataDateBadge from "./Navbar/DataDateBadge";
 import RefreshButton from "./Navbar/RefreshButton";
 import MobileDrawer from "./Navbar/MobileDrawer";
 
+const ANALYSIS_PATH = "/data-analysis";
+
 const NAV_ITEMS = [
   { label: "대시보드", path: "/" },
   { label: "지역별 시세", path: "/region" },
-  { label: "데이터 분석", path: "/data-analysis" },
+  { label: "데이터 분석", path: ANALYSIS_PATH },
 ];
 
 const GlobalNavbar = () => {
@@ -42,22 +44,29 @@ const GlobalNavbar = () => {
   const displayMode = useSettingsStore((s) => s.displayMode);
   const toggleDisplayMode = useSettingsStore((s) => s.toggleDisplayMode);
 
-  const { isRefreshing, latestDataDate, softRefresh } = useDataLoader();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const latestDataDate = useLatestAuctionDate();
 
   /**
-   * 수동 새로고침. 새 데이터가 있으면 즉시 reload, 이미 최신이면
-   * 스피너가 돌아갔다 돌아오는 것으로 사용자에게 충분히 피드백된다.
+   * 수동 새로고침. 분석 페이지는 데이터셋을 다시 받아 새 버전일 때만 화면을 다시 열고,
+   * 매니페스트만 쓰는 나머지 페이지는 그대로 다시 연다.
    */
   const handleRefresh = async () => {
+    if (location.pathname !== ANALYSIS_PATH) {
+      window.location.reload();
+      return;
+    }
     if (isRefreshing) return;
+    setIsRefreshing(true);
     try {
-      const { updated } = await softRefresh();
-      if (updated) {
-        window.location.reload();
-      }
+      /** 정적으로 import 하면 로더와 IndexedDB 코드가 첫 화면 번들에 들어간다 */
+      const { dataLoader } = await import("../utils/dataLoader");
+      const { updated } = await dataLoader.softRefresh();
+      if (updated) window.location.reload();
     } catch (err) {
       console.error("[handleRefresh] 실패:", err);
     }
+    setIsRefreshing(false);
   };
 
   const isActive = (path: string) => location.pathname === path;
@@ -107,14 +116,17 @@ const GlobalNavbar = () => {
             onRefresh={handleRefresh}
           />
 
-          {/* GitHub 저장소 링크 */}
+          {/* GitHub 저장소 링크. 좁은 화면은 큰글씨 모드에서 아이콘이 넘쳐 푸터 링크로 대신한다 */}
           <Tooltip title="GitHub 저장소">
             <IconButton
               component="a"
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
-              sx={{ color: theme.palette.text.primary }}
+              sx={{
+                color: theme.palette.text.primary,
+                display: { xs: "none", sm: "inline-flex" },
+              }}
             >
               <GitHubIcon />
             </IconButton>
