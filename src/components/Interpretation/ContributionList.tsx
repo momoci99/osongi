@@ -8,6 +8,7 @@ type ContributionListProps = { contributions: Contribution[] | null; pending: bo
 const PERCENT = 100;
 const GROUP_LABEL: Record<ConditionGroup, string> = {
   marketPrice: "직전 전국 시세",
+  ownPrice: "조합의 직전 가격",
   season: "날짜",
   place: "장소",
   ownQuantity: "물량",

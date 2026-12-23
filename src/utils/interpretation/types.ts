@@ -44,13 +44,17 @@ export type TradeConditions = {
   totalQuantityChange: number | null;
   recentPrice: number | null;
   recentPriceLong: number | null;
+  /** 이 조합의 직전 가격이 직전 전국 시세와 다른 정도 (로그). 시즌 첫 거래면 null */
+  ownPriceGap: number | null;
+  /** 그 직전 거래가 며칠 전인지 */
+  ownPriceAge: number | null;
 };
 
 /** 조건이 붙은 거래 */
 export type ConditionedTrade = { row: GradeRow; conditions: TradeConditions };
 
 /** 조건 묶음 */
-export type ConditionGroup = "season" | "place" | "ownQuantity" | "marketQuantity" | "marketPrice";
+export type ConditionGroup = "season" | "place" | "ownQuantity" | "marketQuantity" | "marketPrice" | "ownPrice";
 
 /** 조건 묶음별 관련 크기. 로그 비율이라 0 이면 영향 없음 */
 export type Contribution = { group: ConditionGroup; effect: number };

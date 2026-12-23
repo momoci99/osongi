@@ -9,6 +9,7 @@ const GROUP_FIELDS: Record<ConditionGroup, (keyof TradeConditions)[]> = {
   ownQuantity: ["logQuantity"],
   marketQuantity: ["gradeQuantityChange", "totalQuantityChange"],
   marketPrice: ["recentPrice", "recentPriceLong"],
+  ownPrice: ["ownPriceGap", "ownPriceAge"],
 };
 const GROUPS = Object.keys(GROUP_FIELDS) as ConditionGroup[];
 const COALITIONS = 1 << GROUPS.length;
@@ -30,7 +31,7 @@ const mixConditions = (target: TradeConditions, background: TradeConditions, mas
 export const sampleEvenly = <T>(items: T[], count: number): T[] =>
   items.length <= count ? items : Array.from({ length: count }, (_, i) => items[Math.floor(((i + 0.5) * items.length) / count)]);
 
-/** 묶음을 켜고 끈 32가지 평균값에서 섀플리 값을 구한다 */
+/** 묶음을 켜고 끈 모든 조합의 평균값에서 섀플리 값을 구한다 */
 export const toShapleyValues = (coalitionValues: number[]): Contribution[] =>
   GROUPS.map((group, index) => {
     let effect = 0;

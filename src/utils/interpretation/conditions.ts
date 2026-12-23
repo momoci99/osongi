@@ -57,12 +57,28 @@ const describeMarketDays = (groups: Map<string, Map<string, Total>>): Map<string
   return result;
 };
 
+/** 거래마다 같은 시즌, 같은 조합·등급의 직전 거래를 찾는다 */
+const findPreviousTrades = (rows: GradeRow[]): Map<GradeRow, GradeRow> => {
+  const latest = new Map<string, GradeRow>();
+  const previous = new Map<GradeRow, GradeRow>();
+  for (const row of [...rows].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) {
+    const key = `${row.year}|${row.union}|${row.grade}`;
+    const before = latest.get(key);
+    if (before) previous.set(row, before);
+    latest.set(key, row);
+  }
+  return previous;
+};
+
 /** 모든 거래에 모델이 보는 조건을 붙인다. 전국 시세가 필요하므로 전체 행을 넘겨야 한다 */
 export const attachConditions = (rows: GradeRow[]): ConditionedTrade[] => {
   const byGrade = describeMarketDays(collectTotals(rows, (row) => row.grade));
   const overall = describeMarketDays(collectTotals(rows, () => "all"));
 
+  const previousTrades = findPreviousTrades(rows);
+
   return rows.map((row) => {
+    const own = previousTrades.get(row);
     const market = byGrade.get(`${row.year}|${row.grade}|${row.date}`)!;
     return {
       row,
@@ -76,6 +92,8 @@ export const attachConditions = (rows: GradeRow[]): ConditionedTrade[] => {
         totalQuantityChange: overall.get(`${row.year}|all|${row.date}`)!.quantityChange,
         recentPrice: market.recentPrice,
         recentPriceLong: market.recentPriceLong,
+        ownPriceGap: own && market.recentPrice !== null ? Math.log(own.unitPrice) - market.recentPrice : null,
+        ownPriceAge: own ? toSeasonDay(row.date) - toSeasonDay(own.date) : null,
       },
     };
   });

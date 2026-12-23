@@ -16,6 +16,7 @@ export const encodeConditions = (trades: TradeConditions[], { manifest, stats }:
   const regionAt = unionAt + unions.length;
   const quantityAt = regionAt + regions.length;
   const priceAt = quantityAt + 3;
+  const ownPriceAt = priceAt + 3;
 
   trades.forEach((trade, row) => {
     const offset = row * inputSize;
@@ -34,6 +35,11 @@ export const encodeConditions = (trades: TradeConditions[], { manifest, stats }:
     inputs[offset + quantityAt] = (trade.logQuantity - stats.ownQuantity[0]) / stats.ownQuantity[1];
     inputs[offset + quantityAt + 1] = trade.gradeQuantityChange ?? 0;
     inputs[offset + quantityAt + 2] = trade.totalQuantityChange ?? 0;
+
+    const age = trade.ownPriceAge ?? FEATURE_RULES.OWN_AGE_LIMIT;
+    inputs[offset + ownPriceAt] = trade.ownPriceGap ?? 0;
+    inputs[offset + ownPriceAt + 1] = Math.min(age, FEATURE_RULES.OWN_AGE_LIMIT) / FEATURE_RULES.OWN_AGE_LIMIT;
+    inputs[offset + ownPriceAt + 2] = trade.ownPriceGap === null ? 1 : 0;
 
     if (trade.recentPrice === null) {
       inputs[offset + priceAt + 2] = 1;

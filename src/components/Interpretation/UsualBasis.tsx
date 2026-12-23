@@ -21,7 +21,7 @@ const UsualBasis = ({ usualPrice, items, detail }: UsualBasisProps) => {
     <Box component="section">
       <Box sx={{ py: 1.5, borderTop: "1px solid", borderColor: "surface.border" }}>
         <Typography component="h3" sx={{ fontSize: "1rem", fontWeight: 700 }}>{`${usualPrice}은 어떻게 나왔나`}</Typography>
-        <Typography sx={{ mt: 0.5, lineHeight: 1.65 }}>다른 시즌들의 거래를 바탕으로, 아래 네 가지를 넣어 계산했습니다.</Typography>
+        <Typography sx={{ mt: 0.5, lineHeight: 1.65 }}>다른 시즌들의 거래를 바탕으로, 아래 값들을 넣어 계산했습니다.</Typography>
         <Box component="dl" sx={{ m: 0, mt: 1.5, display: "grid", gridTemplateColumns: "max-content minmax(0, 1fr)", columnGap: 2.5, rowGap: 1 }}>
           {items.map(({ label, value }) => (
             <Box key={label} sx={{ display: "contents" }}>

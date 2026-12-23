@@ -13,12 +13,14 @@ export const FEATURE_RULES = {
   DAY_SCALE: 20,
   /** 최근 전국 시세에 쓰는 직전 거래일 수 */
   RECENT_DAYS: { SHORT: 1, LONG: 5 },
+  /** 조합의 직전 거래가 이보다 오래됐으면 같은 것으로 본다 (일) */
+  OWN_AGE_LIMIT: 10,
 } as const;
 
 /** 조건별 관련 크기 계산. 어느 기기에서나 같은 결과가 나오도록 표본 수를 고정한다 */
 export const ATTRIBUTION_SAMPLES = {
   /** 물량이 많은 순으로 설명할 거래 수 */
-  EXPLAINED: 64,
+  EXPLAINED: 32,
   /** 비교 대상으로 뽑는 다른 시즌 거래 수 */
   BACKGROUND: 32,
 } as const;

@@ -8,7 +8,7 @@ from evaluate import *
 
 OUT, SEEDS = "public/models/usual-price", 3
 cfg = {**json.load(open("ml/config.json")), "seeds": SEEDS}
-REL = {k: cfg.pop(k) for k in ("relative", "premium")}
+REL = {k: cfg.pop(k) for k in ("relative", "premium", "own")}
 LEVELS = [.1, .9]
 
 def season(y):

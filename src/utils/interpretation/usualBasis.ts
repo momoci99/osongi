@@ -1,5 +1,6 @@
 import koreanDate from "../koreanDate";
 import { formatWeight } from "../seasonReview";
+import { addDays } from "../analysisQuery/rows";
 import { approximateWon } from "./approximateWon";
 import type { DateSelection, Scope } from "./season";
 import type { ConditionedTrade } from "./types";
@@ -40,8 +41,22 @@ const describeRecentPrice = (trades: ConditionedTrade[]): string => {
   return low === high ? low : `${low} ~ ${high}`;
 };
 
+/** 조합의 직전 가격. 여러 조합이면 저마다 다르므로 값 대신 방법을 적는다 */
+const describeOwnPrice = (trades: ConditionedTrade[], { union }: Scope): string => {
+  if (!union) return "조합마다 자기 직전 가격으로 계산";
+  const known = trades.flatMap(({ row, conditions: { recentPrice, ownPriceGap, ownPriceAge } }) =>
+    recentPrice === null || ownPriceGap === null || ownPriceAge === null
+      ? []
+      : [{ price: Math.exp(recentPrice + ownPriceGap), date: addDays(row.date, -ownPriceAge) }]);
+  if (known.length === 0) return "이 시즌 첫 거래라 없음";
+  if (known.length === 1) return `${approximateWon(known[0].price).text} (${koreanDate(known[0].date)})`;
+  const prices = known.map(({ price }) => price);
+  return `${approximateWon(Math.min(...prices)).text} ~ ${approximateWon(Math.max(...prices)).text}`;
+};
+
 /** 고른 거래의 보통 가격이 무엇을 넣어 나온 값인지 그대로 적는다 */
 export const describeUsualBasis = (trades: ConditionedTrade[], scope: Scope, selection: DateSelection): BasisItem[] => {
+  const { union } = scope;
   const isDay = selection.start === selection.end;
   const tradingDays = new Set(trades.map(({ row }) => row.date)).size;
   const quantity = trades.reduce((sum, { row }) => sum + row.quantity, 0);
@@ -52,5 +67,6 @@ export const describeUsualBasis = (trades: ConditionedTrade[], scope: Scope, sel
     { label: "장소", value: describePlace(trades, scope) },
     { label: "물량", value: change ? `${own}, 전국 물량은 ${change}` : own },
     { label: "직전 거래일 전국 시세", value: describeRecentPrice(trades) },
+    { label: union ? `${union}의 직전 가격` : "조합의 직전 가격", value: describeOwnPrice(trades, scope) },
   ];
 };
