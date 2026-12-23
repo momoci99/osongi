@@ -11,7 +11,7 @@ const ChartLegend = ({ bandPercent }: { bandPercent: number }) => (
     </Box>
     <Box component="span" sx={itemSx}>
       <Box component="span" sx={{ width: 18, borderTop: "2px dashed", borderColor: "text.disabled" }} />
-      계산한 보통 가격
+      계산한 가격
     </Box>
     <Box component="span" sx={itemSx}>
       <Box component="span" sx={{ width: 11, height: 11, borderRadius: "50%", border: "2.5px solid", borderColor: "chart.main" }} />

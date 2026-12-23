@@ -28,9 +28,14 @@ def b1(tr, te):
         out.append(F["marketPrice"][i] + (np.median(prem[own]) if own.any() else 0))
     return np.array(out)
 
-def anchored(tr, te, relative=True, premium=False):
+def b3(tr, te):
+    """그 조합의 직전 가격 그대로. 없으면 B1."""
+    own = (F["marketPrice"] + F["ownPriceGap"])[te]
+    return np.where(np.isnan(own), b1(tr, te), own)
+
+def anchored(tr, te, relative=True, premium=False, own=False):
     """맞힐 값을 '직전 전국 시세와의 차이'로 바꾼다. 시세가 없으면 등급 평균과의 차이."""
-    s = fit_stats(F, tr); a, b = (encode(F, m, len(U), len(R), s, relative) for m in (tr, te))
+    s = fit_stats(F, tr); a, b = (encode(F, m, len(U), len(R), s, relative, own) for m in (tr, te))
     base = np.where(np.isnan(F["marketPrice"]), s["gradePrice"][F["grade"]], F["marketPrice"])
     if premium:  # 조합별 과거 가격 차까지 더한 B1 에서 출발한다
         ok = tr & ~np.isnan(F["marketPrice"]); gap = Y - F["marketPrice"]; base = base.copy()
@@ -62,12 +67,12 @@ def train(a, t, h=64, wd=.1, drop=.1, ep=6, seeds=3):
 def predict(models, b):
     with torch.no_grad(): return np.mean([m(torch.tensor(b, dtype=torch.float32))[:, 0].numpy() for m in models], 0)
 
-def net(tr, te, relative=True, premium=False, **cfg):
-    a, t, b, base = anchored(tr, te, relative, premium)
+def net(tr, te, relative=True, premium=False, own=False, **cfg):
+    a, t, b, base = anchored(tr, te, relative, premium, own)
     return predict(train(a, t, **cfg), b) + base
 
 WORKERS = 3
-METHODS = dict(B0=b0, B1=b1, B2=b2, net=net)
+METHODS = dict(B0=b0, B1=b1, B2=b2, B3=b3, net=net)
 
 def task(job):
     label, name, cfg, y = job
@@ -87,11 +92,19 @@ def run(years, configs):
         print(f"{k:34s} 전체 {np.median(al)*100:6.2f}%  평균 {al.mean()*100:6.2f}% ", " ".join(f"{y}:{np.median(v[y])*100:5.1f}" for y in years), flush=True)
     return res
 
-BASELINES = {k: (k, {}) for k in ("B0", "B1", "B2")}
+BASELINES = {k: (k, {}) for k in ("B0", "B1", "B2", "B3")}
 
 if __name__ == "__main__":
     if sys.argv[1] == "smoke":
         run([2017, 2018], {"B1": BASELINES["B1"], "net 확인": ("net", dict(h=16, ep=1, seeds=1))})
+    elif sys.argv[1] == "dev2":
+        base = dict(h=64, wd=.1, drop=.1, ep=6, seeds=3)
+        run(range(2017, 2022), {"B1": BASELINES["B1"], "B3": BASELINES["B3"],
+            "1차 모델": ("net", base),
+            "2차 h64 ep6": ("net", {**base, "own": True}),
+            "2차 h32 ep6": ("net", {**base, "own": True, "h": 32}),
+            "2차 h64 ep12": ("net", {**base, "own": True, "ep": 12}),
+            "2차 h64 ep4": ("net", {**base, "own": True, "ep": 4})})
     elif sys.argv[1] == "dev":
         base = dict(h=64, wd=.1, drop=.1, ep=6, seeds=2)
         run(range(2017, 2022), {**BASELINES,

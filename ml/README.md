@@ -7,6 +7,7 @@
 python3.11 -m venv ml/.venv && ml/.venv/bin/pip install -r ml/requirements.txt
 ml/.venv/bin/python ml/evaluate.py smoke   # 실행 확인 (약 5초)
 ml/.venv/bin/python ml/evaluate.py dev     # 2017~2021 설정 비교 (약 20초)
+ml/.venv/bin/python ml/evaluate.py dev2    # 2차 모델 비교 (약 25초)
 ml/.venv/bin/python ml/export.py           # 모델 파일 다시 만들기 (약 20초)
 ```
 

@@ -77,7 +77,7 @@ const InterpretChart = ({ days, bandPercent, selection, onSelect }: InterpretCha
           {readout ? (
             <>
               <Box component="strong" sx={{ color: "text.primary" }}>{koreanDate(readout.date)}</Box>
-              {` 실제 ${formatWon(readout.price)}원 · 보통 ${formatWon(readout.usualPrice)}원 · ${formatWon(readout.quantity)}kg`}
+              {` 실제 ${formatWon(readout.price)}원 · 계산 ${formatWon(readout.usualPrice)}원 · ${formatWon(readout.quantity)}kg`}
             </>
           ) : (
             "하루를 누르거나, 끌어서 기간을 고르세요"

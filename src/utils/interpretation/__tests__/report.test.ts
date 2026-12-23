@@ -23,15 +23,16 @@ const rows = [
 ];
 const days = [day("2024-09-27", 300_000, 300_000, 40), day("2024-09-28", 390_000, 300_000)];
 const base = { gradeRows: rows, days, year: 2024, scope: { region: "강원", union: "양양" }, spread: [0.85, 1.15] as [number, number] };
+const context = { isUnion: true, hasRecentPrice: true, missed: null };
 const textOf = (report: ReturnType<typeof writeReport>, id: string) => report.findings.find((item) => item.id === id)?.text;
 
 describe("하루 해석", () => {
   const facts = collectFacts({ ...base, selection: { start: "2024-09-28", end: "2024-09-28" } })!;
-  const report = writeReport(facts, true);
+  const report = writeReport(facts, context);
 
   it("보통 가격과 실제 가격을 제목에 적고 얼마나 드문지 알린다", () => {
     expect(facts.usual.verdict).toBe("above");
-    expect(report.headline).toBe("30만원쯤이 보통인데, 39만원에 거래됐습니다");
+    expect(report.headline).toBe("직전 시세로 보면 30만원쯤인데, 39만원에 거래됐습니다");
     expect(report.gap).toBe("9만원(30%) 비쌌습니다. 이만큼 비싼 날은 열 번 중 한 번이 안 됩니다.");
   });
   it("직전 거래일의 가격과 물량을 견준다", () => {
@@ -52,17 +53,17 @@ describe("하루 해석", () => {
 describe("보통 가격과의 차이", () => {
   const facts = collectFacts({ ...base, spread: [0.5, 1.5], selection: { start: "2024-09-28", end: "2024-09-28" } })!;
   it("범위 안이면 흔한 차이라고 적고 폭을 숫자로 알린다", () => {
-    expect(writeReport(facts, true).gap).toBe("9만원(30%) 비쌌습니다. 이 정도 차이는 흔합니다. 열 번 중 여덟 번은 50% 안쪽에서 오르내립니다.");
+    expect(writeReport(facts, context).gap).toBe("9만원(30%) 비쌌습니다. 이 정도 차이는 흔합니다. 열 번 중 여덟 번은 50% 안쪽에서 오르내립니다.");
   });
   it("거의 같으면 한 금액만 적는다", () => {
-    const same = writeReport({ ...facts, price: 303_000, usual: { ...facts.usual, ratio: 1.01 } }, true);
-    expect(same.headline).toBe("보통 가격인 30만원쯤에 거래됐습니다");
+    const same = writeReport({ ...facts, price: 303_000, usual: { ...facts.usual, ratio: 1.01 } }, context);
+    expect(same.headline).toBe("직전 시세로 본 가격과 비슷한 30만원쯤에 거래됐습니다");
     expect(same.gap).toContain("거의 같습니다");
   });
   it("10만원보다 싼 등급은 천원까지 남긴다", () => {
     const cheap = { ...facts, price: 58_000, usual: { ...facts.usual, price: 64_200, ratio: 0.9, verdict: "within" as const } };
-    expect(writeReport(cheap, true).headline).toBe("6.4만원쯤이 보통인데, 5.8만원에 거래됐습니다");
-    expect(writeReport(cheap, true).gap).toContain("0.6만원(10%) 쌌습니다.");
+    expect(writeReport(cheap, context).headline).toBe("직전 시세로 보면 6.4만원쯤인데, 5.8만원에 거래됐습니다");
+    expect(writeReport(cheap, context).gap).toContain("0.6만원(10%) 쌌습니다.");
   });
 });
 
@@ -108,15 +109,31 @@ describe("구간 해석", () => {
   });
 });
 
-it("물량이 적으면 주의를 붙인다", () => {
+describe("주의 문구", () => {
   const facts = collectFacts({ ...base, selection: { start: "2024-09-28", end: "2024-09-28" } })!;
-  expect(writeReport({ ...facts, quantity: 3 }, true).caution).toContain("3.0kg");
+  const missed = { count: 16, total: 36 };
+  it("이유가 둘이어도 한 문장으로 적는다", () => {
+    expect(writeReport({ ...facts, quantity: 6.4 }, { ...context, missed }).caution).toBe(
+      "물량이 6.4kg뿐이고, 이 시즌은 거래일 36일 가운데 16일이나 계산이 크게 빗나가 계산한 가격은 참고만 하세요.",
+    );
+  });
+  it("이유가 하나면 그것만, 없으면 적지 않는다", () => {
+    expect(writeReport({ ...facts, quantity: 3 }, context).caution).toBe("물량이 3.0kg뿐이라 계산한 가격은 참고만 하세요.");
+    expect(writeReport(facts, { ...context, missed }).caution).toMatch(/^이 시즌은/);
+    expect(writeReport(facts, context).caution).toBeNull();
+  });
 });
+
+it("시즌 첫날은 지난 시즌들로 본 값이라고 적는다", () => {
+  const facts = collectFacts({ ...base, selection: { start: "2024-09-28", end: "2024-09-28" } })!;
+  expect(writeReport(facts, { ...context, hasRecentPrice: false }).headline).toBe("지난 시즌들로 보면 30만원쯤인데, 39만원에 거래됐습니다");
+});
+
 
 it("보통 가격의 몇 배면 입력 오류 가능성을 알린다", () => {
   const facts = collectFacts({ ...base, selection: { start: "2024-09-28", end: "2024-09-28" } })!;
-  const report = writeReport({ ...facts, usual: { ...facts.usual, ratio: 6 } }, true);
-  expect(report.gap).toContain("보통 가격의 6.0배");
+  const report = writeReport({ ...facts, usual: { ...facts.usual, ratio: 6 } }, context);
+  expect(report.gap).toContain("계산한 가격의 6.0배");
   expect(report.caution).toContain("입력 오류");
 });
 

@@ -6,6 +6,7 @@ import numpy as np
 
 GRADES = ["grade1", "grade2", "grade3Stopped", "grade3Estimated", "gradeBelow", "mixedGrade"]
 MARKET_DAYS = {"marketPrice": 1, "marketPrice5": 5}  # 최근 전국 시세에 쓰는 직전 거래일 수
+OWN_AGE_LIMIT = 10  # 직전 거래가 이보다 오래됐으면 같은 것으로 본다 (일)
 SEASON_ORIGIN = (9, 1)  # 시기 기준일
 GROUPS = ["season", "place", "ownQuantity", "marketQuantity", "marketPrice"]
 
@@ -56,6 +57,14 @@ def build(rows, unions, regions):
     total_change = {d: np.log(total[d] / total[p]) if p and p[:4] == d[:4] else np.nan
                     for p, d in zip([None] + every, every)}
 
+    # 같은 시즌 그 조합·등급의 직전 거래: 직전 전국 시세와의 차이, 며칠 전인지
+    own_gap, own_age, last = [], [], {}
+    for d, _, u, g, q, p in rows:
+        before = last.get((d[:4], u, g))
+        own_gap.append(np.log(before[1]) - recent[("marketPrice", g, d)] if before else np.nan)
+        own_age.append(season_day(d) - season_day(before[0]) if before else np.nan)
+        last[(d[:4], u, g)] = (d, p)
+
     ui = {u: i for i, u in enumerate(unions)}
     ri = {r: i for i, r in enumerate(regions)}
     n = len(rows)
@@ -68,6 +77,8 @@ def build(rows, unions, regions):
         gradeQuantity=np.log([market[(r[0][:4], r[3], r[0])][1] for r in rows]),
         totalQuantity=np.log([total[r[0]] for r in rows]),
         **{k: np.array([recent[(k, r[3], r[0])] for r in rows]) for k in MARKET_DAYS},
+        ownPriceGap=np.array(own_gap),
+        ownPriceAge=np.array(own_age),
         gradeChange=np.array([change[(r[3], r[0])] for r in rows]),
         totalChange=np.array([total_change[r[0]] for r in rows]),
         year=np.array([int(r[0][:4]) for r in rows]),
@@ -77,7 +88,7 @@ def build(rows, unions, regions):
     return out
 
 
-def encode(f, mask, n_unions, n_regions, stats, relative=True):
+def encode(f, mask, n_unions, n_regions, stats, relative=True, own=False):
     """신경망 입력 행렬. 최근 시세가 없으면(시즌 첫날) 0과 '없음' 표시를 넣는다."""
     grade = np.eye(len(GRADES))[f["grade"][mask]]
     union = np.eye(n_unions)[f["union"][mask]]
@@ -94,6 +105,9 @@ def encode(f, mask, n_unions, n_regions, stats, relative=True):
           else [z("gradeQuantity"), z("totalQuantity")]),
         np.where(missing, 0, mp)[:, None],
         np.where(missing, 0, f["marketPrice5"][mask] - f["marketPrice"][mask])[:, None], missing[:, None].astype(float),
+        *([np.nan_to_num(f["ownPriceGap"][mask])[:, None],
+           np.nan_to_num(np.minimum(f["ownPriceAge"][mask], OWN_AGE_LIMIT) / OWN_AGE_LIMIT, nan=1.0)[:, None],
+           np.isnan(f["ownPriceGap"][mask])[:, None].astype(float)] if own else []),
     ], 1).astype(np.float32)
 
 

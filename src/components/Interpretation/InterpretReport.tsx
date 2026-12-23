@@ -24,9 +24,12 @@ const InterpretReport = ({ season, selection, scopeLabel }: InterpretReportProps
     spread: pickSpread(model.manifest, target.scope, selectDays(days, selection).length),
   });
   if (!facts) return null;
-  const report = writeReport(facts, target.scope.union !== null);
   const picked = trades.filter(({ row }) => row.date >= selection.start && row.date <= selection.end);
-  const missedDays = days.filter(({ unusual }) => unusual).length;
+  const report = writeReport(facts, {
+    isUnion: target.scope.union !== null,
+    hasRecentPrice: picked.some(({ conditions }) => conditions.recentPrice !== null),
+    missed: isPoorFit(days) ? { count: days.filter(({ unusual }) => unusual).length, total: days.length } : null,
+  });
 
   return (
     <Box component="section" aria-label="해석">
@@ -42,11 +45,6 @@ const InterpretReport = ({ season, selection, scopeLabel }: InterpretReportProps
           {`정확히는 1kg에 ${formatWon(facts.price)}원, ${facts.tradingDays === 1 ? "" : `거래일 ${facts.tradingDays}일 동안 `}${formatQuantity(facts.quantity)} 거래`}
         </Typography>
         {report.caution ? <Typography sx={{ mt: 1, color: "text.secondary" }}>{report.caution}</Typography> : null}
-        {isPoorFit(days) ? (
-          <Typography sx={{ mt: 1, color: "text.secondary" }}>
-            {`이 시즌은 거래일 ${days.length}일 가운데 ${missedDays}일이나 계산과 크게 달랐습니다. 보통 가격은 참고만 하세요.`}
-          </Typography>
-        ) : null}
       </Box>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, columnGap: 7, mt: 3 }}>
         <UsualBasis
