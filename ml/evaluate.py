@@ -44,8 +44,8 @@ def b2(tr, te):
     a, t, b, base = anchored(tr, te); a = np.c_[a, np.ones(len(a))]; b = np.c_[b, np.ones(len(b))]
     return b @ np.linalg.solve(a.T @ a + np.eye(a.shape[1]), a.T @ t) + base
 
-def net(tr, te, h=32, wd=1e-2, drop=.1, ep=60, md=.2, seeds=3, relative=True, premium=False):
-    a, t, b, base = anchored(tr, te, relative, premium); a, t, b = map(lambda v: torch.tensor(v, dtype=torch.float32), (a, t, b)); ps = []
+def train(a, t, h=64, wd=.1, drop=.1, ep=6, seeds=3):
+    a, t = (torch.tensor(v, dtype=torch.float32) for v in (a, t)); models = []
     for sd in range(seeds):
         torch.manual_seed(sd); d = a.shape[1]
         m = torch.nn.Sequential(torch.nn.Linear(d, h), torch.nn.ReLU(), torch.nn.Dropout(drop), torch.nn.Linear(h, h), torch.nn.ReLU(), torch.nn.Dropout(drop), torch.nn.Linear(h, 1))
@@ -54,13 +54,17 @@ def net(tr, te, h=32, wd=1e-2, drop=.1, ep=60, md=.2, seeds=3, relative=True, pr
         for _ in range(ep):
             for ix in torch.randperm(len(a)).split(bs):
                 x = a[ix]
-                if md:  # 최근 시세가 없는 날도 배우도록 일부를 가린다
-                    x = x.clone(); hide = torch.rand(len(x)) < md; x[hide, -3:] = torch.tensor([0., 0., 1.])
                 loss = torch.nn.functional.smooth_l1_loss(m(x)[:, 0], t[ix], beta=.1)
                 opt.zero_grad(); loss.backward(); opt.step(); sch.step()
-        m.eval()
-        with torch.no_grad(): ps.append(m(b)[:, 0].numpy())
-    return np.mean(ps, 0) + base
+        models.append(m.eval())
+    return models
+
+def predict(models, b):
+    with torch.no_grad(): return np.mean([m(torch.tensor(b, dtype=torch.float32))[:, 0].numpy() for m in models], 0)
+
+def net(tr, te, relative=True, premium=False, **cfg):
+    a, t, b, base = anchored(tr, te, relative, premium)
+    return predict(train(a, t, **cfg), b) + base
 
 WORKERS = 3
 METHODS = dict(B0=b0, B1=b1, B2=b2, net=net)
@@ -70,7 +74,7 @@ def task(job):
     return label, y, err(METHODS[name](YEAR < y, YEAR == y, **cfg), Y[YEAR == y])
 
 def run(years, configs):
-    """configs: 이름 -> (방법, 설정). 연도와 설정을 프로세스 4개에 나눈다."""
+    """configs: 이름 -> (방법, 설정). 연도와 설정을 프로세스 3개에 나눈다."""
     res = {k: {} for k in configs}
     # macOS 에서 torch 를 쓴 뒤 fork 하면 자식이 죽는다. spawn 을 쓰고, 죽으면 기다리지 않고 오류를 낸다
     with ProcessPoolExecutor(WORKERS, mp_context=mp.get_context("spawn")) as pool:
@@ -87,9 +91,9 @@ BASELINES = {k: (k, {}) for k in ("B0", "B1", "B2")}
 
 if __name__ == "__main__":
     if sys.argv[1] == "smoke":
-        run([2017, 2018], {"B1": BASELINES["B1"], "net 확인": ("net", dict(h=16, ep=1, md=0, seeds=1))})
+        run([2017, 2018], {"B1": BASELINES["B1"], "net 확인": ("net", dict(h=16, ep=1, seeds=1))})
     elif sys.argv[1] == "dev":
-        base = dict(h=64, wd=.1, drop=.1, ep=6, md=0, seeds=2)
+        base = dict(h=64, wd=.1, drop=.1, ep=6, seeds=2)
         run(range(2017, 2022), {**BASELINES,
             "net 절대 물량": ("net", {**base, "relative": False}),
             "net 물량 변화": ("net", base),

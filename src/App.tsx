@@ -20,6 +20,8 @@ import { useSettingsStore } from "./stores/useSettingsStore";
  * 지역 페이지는 분리하지 않는다. 프리렌더된 본문이 로딩 화면으로 바뀌며 깜빡이기 때문이다.
  */
 const DataAnalysisRoute = lazy(() => import("./pages/DataAnalysisRoute"));
+/** 차트 해석 실험. 메뉴에는 없고 주소로만 들어온다 */
+const InterpretationLab = lazy(() => import("./pages/InterpretationLab"));
 
 const App = () => {
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -44,6 +46,14 @@ const App = () => {
             element={
               <Suspense fallback={<RouteFallback />}>
                 <DataAnalysisRoute />
+              </Suspense>
+            }
+          />
+          <Route
+            path="data-analysis/interpret"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <InterpretationLab />
               </Suspense>
             }
           />
