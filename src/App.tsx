@@ -22,6 +22,8 @@ import { useSettingsStore } from "./stores/useSettingsStore";
 const DataAnalysisRoute = lazy(() => import("./pages/DataAnalysisRoute"));
 /** 고른 날의 시세를 풀어 주는 화면. 분석 페이지처럼 전체 데이터셋이 필요하다 */
 const Interpretation = lazy(() => import("./pages/Interpretation"));
+/** 신경망 학습 자료. 실습 코드가 커서 따로 받는다 */
+const Learn = lazy(() => import("./pages/Learn"));
 
 const App = () => {
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -54,6 +56,14 @@ const App = () => {
             element={
               <Suspense fallback={<RouteFallback />}>
                 <Interpretation />
+              </Suspense>
+            }
+          />
+          <Route
+            path="learn"
+            element={
+              <Suspense fallback={<RouteFallback />}>
+                <Learn />
               </Suspense>
             }
           />

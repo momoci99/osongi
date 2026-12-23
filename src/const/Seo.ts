@@ -33,6 +33,12 @@ export const PAGE_META = {
       "송이버섯 공판 가격 차트에서 하루나 기간을 고르면, 직전 시세와 예년, 다른 조합과 견주어 그날 가격이 얼마나 비싸거나 쌌는지 풀어 드립니다.",
     path: "/interpret",
   },
+  learn: {
+    title: "프론트엔드 개발자를 위한 신경망 | 오송이",
+    description:
+      "송이버섯 공판 자료로 신경망을 처음부터 배웁니다. 브라우저에서 직접 학습시켜 보며 경사 하강법, 은닉층, WebGPU 계산까지 자바스크립트로 이해하세요.",
+    path: "/learn",
+  },
   regionIndex: {
     title: "지역별 송이버섯 공판 시세 | 오송이",
     description:

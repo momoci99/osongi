@@ -1,4 +1,5 @@
-import { Box, Skeleton, Stack, Typography } from "@mui/material";
+import { Box, Link, Skeleton, Stack, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router";
 import DataInitializer from "../components/DataInitializer";
 import PageFrame from "../components/common/PageFrame";
 import EmptyState from "../components/common/EmptyState";
@@ -71,6 +72,10 @@ const Interpretation = () => {
         </Box>
         <Box sx={{ wordBreak: "keep-all" }}>
           <InterpretationLoader />
+          <Typography sx={{ mt: 5, pt: 2, borderTop: "1px solid", borderColor: "surface.border", color: "text.secondary" }}>
+            {"가격을 계산하는 신경망이 궁금하다면 "}
+            <Link component={RouterLink} to="/learn">직접 움직여 보며 배우기</Link>
+          </Typography>
         </Box>
       </PageFrame>
     </DataInitializer>

@@ -37,6 +37,7 @@ const ENTRIES: readonly SitemapEntry[] = [
   { path: REGION_ROUTE_PREFIX, changefreq: "daily", priority: "0.9" },
   { path: "/interpret", changefreq: "weekly", priority: "0.8" },
   { path: "/data-analysis", changefreq: "weekly", priority: "0.8" },
+  { path: "/learn", changefreq: "monthly", priority: "0.5" },
   ...SCOPE_ENTRIES,
 ];
 
