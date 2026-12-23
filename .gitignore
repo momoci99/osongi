@@ -48,3 +48,7 @@ storybook-static
 
 # 옛 공판 게시판 원본 (권리 미확정 — 정제 결과만 추적)
 /data/legacy-auction/raw/
+
+# 해석 모델 학습 환경 (ml/README.md 참고)
+/ml/.venv/
+__pycache__/
