@@ -35,6 +35,7 @@ const SCOPE_ENTRIES: readonly SitemapEntry[] = SCOPE_ROUTES.map((route) => ({
 const ENTRIES: readonly SitemapEntry[] = [
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: REGION_ROUTE_PREFIX, changefreq: "daily", priority: "0.9" },
+  { path: "/interpret", changefreq: "weekly", priority: "0.8" },
   { path: "/data-analysis", changefreq: "weekly", priority: "0.8" },
   ...SCOPE_ENTRIES,
 ];

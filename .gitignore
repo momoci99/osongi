@@ -48,3 +48,14 @@ storybook-static
 
 # 옛 공판 게시판 원본 (권리 미확정 — 정제 결과만 추적)
 /data/legacy-auction/raw/
+
+# 해석 모델 학습 환경과 재생성 가능한 산출물 (ml/README.md 참고)
+/ml/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+/ml/**/*.pt
+/ml/**/*.pth
+/ml/**/*.ckpt
+/ml/**/*.safetensors

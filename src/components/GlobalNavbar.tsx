@@ -25,10 +25,16 @@ import RefreshButton from "./Navbar/RefreshButton";
 import MobileDrawer from "./Navbar/MobileDrawer";
 
 const ANALYSIS_PATH = "/data-analysis";
+const INTERPRET_PATH = "/interpret";
+/** 이보다 좁으면 메뉴를 서랍으로 접는다 (px). 큰글씨 모드에서 네 메뉴가 들어가는 폭이다 */
+const NAV_COLLAPSE_WIDTH = 720;
+/** IndexedDB 의 전체 데이터셋을 쓰는 화면 */
+const DATASET_PATHS = [ANALYSIS_PATH, INTERPRET_PATH];
 
 const NAV_ITEMS = [
   { label: "대시보드", path: "/" },
   { label: "지역별 시세", path: "/region" },
+  { label: "시세 해석", path: INTERPRET_PATH },
   { label: "데이터 분석", path: ANALYSIS_PATH },
 ];
 
@@ -36,7 +42,7 @@ const GlobalNavbar = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useMediaQuery(theme.breakpoints.down(NAV_COLLAPSE_WIDTH));
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -48,11 +54,11 @@ const GlobalNavbar = () => {
   const latestDataDate = useLatestAuctionDate();
 
   /**
-   * 수동 새로고침. 분석 페이지는 데이터셋을 다시 받아 새 버전일 때만 화면을 다시 열고,
+   * 수동 새로고침. 분석과 해석 페이지는 데이터셋을 다시 받아 새 버전일 때만 화면을 다시 열고,
    * 매니페스트만 쓰는 나머지 페이지는 그대로 다시 연다.
    */
   const handleRefresh = async () => {
-    if (location.pathname !== ANALYSIS_PATH) {
+    if (!DATASET_PATHS.includes(location.pathname)) {
       window.location.reload();
       return;
     }

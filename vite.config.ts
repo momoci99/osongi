@@ -30,6 +30,10 @@ export default defineConfig({
       deleteOriginalAssets: false,
     }),
   ],
+  // 학습 환경(ml/)은 앱과 무관하므로 파일 감시에서 제외
+  server: {
+    watch: { ignored: ["**/ml/**"] },
+  },
   // 빌드 최적화
   build: {
     rollupOptions: {
