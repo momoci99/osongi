@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { startTransition, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { Box } from "@mui/material";
 import { INTERPRET_CHART } from "../../../const/Interpretation";
@@ -42,12 +42,16 @@ const InterpretChart = ({ days, selection, onSelect }: InterpretChartProps) => {
   const moveDrag = (event: PointerEvent<SVGSVGElement>) => {
     const day = dayAt(event);
     setHovered(day);
-    if (drag && day !== null && day !== drag.to) setDrag({ ...drag, to: day });
+    if (drag && event.buttons > 0 && day !== null && day !== drag.to) setDrag({ ...drag, to: day });
   };
   /** 빠르게 끌면 마지막 이동이 아직 화면에 반영되지 않았을 수 있어, 손을 뗀 위치를 다시 읽는다 */
   const endDrag = (event: PointerEvent<SVGSVGElement>) => {
     if (drag) onSelect(toSelection(days, drag.from, dayAt(event) ?? drag.to));
-    setDrag(null);
+    /**
+     * 새 선택은 주소를 거쳐 전환(transition)으로 늦게 온다.
+     * 임시 선택도 같은 전환에서 지워야 그 사이에 이전 선택이 보이지 않는다.
+     */
+    startTransition(() => setDrag(null));
   };
 
   /** 좌우 화살표로 하루씩 옮기고, Shift 를 누르면 끝날을 늘리고 줄인다 */

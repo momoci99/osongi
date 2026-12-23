@@ -28,3 +28,27 @@ test("거래가 없는 조합과 등급은 안내를 보여 준다", async ({ pa
   await waitForDataReady(page);
   await expect(page.getByText("이 시즌에는 거래 기록이 없습니다")).toBeVisible();
 });
+
+test("다른 날을 눌러도 이전 선택이 다시 보이지 않는다", async ({ page }) => {
+  await page.goto("/data-analysis/interpret?year=2024&region=강원&union=양양");
+  await waitForDataReady(page);
+  const chart = page.getByRole("group", { name: /가격과 물량 차트/ });
+  await expect(chart.locator("circle").first()).toBeVisible();
+
+  /** 차트를 다시 그릴 때마다 선택 띠의 위치를 적어 둔다. 띠는 막대보다 먼저 그려지는 첫 사각형이다 */
+  await chart.evaluate((svg) => {
+    const positions: string[] = [];
+    Object.assign(window, { bandPositions: positions });
+    new MutationObserver(() => {
+      const x = svg.querySelector("rect")?.getAttribute("x");
+      if (x && positions.at(-1) !== x) positions.push(x);
+    }).observe(svg, { childList: true });
+  });
+  const box = (await chart.boundingBox())!;
+  for (const ratio of [0.7, 0.5]) {
+    await page.mouse.click(box.x + box.width * ratio, box.y + 80);
+    await page.waitForTimeout(300);
+  }
+  const positions = await page.evaluate(() => (window as unknown as { bandPositions: string[] }).bandPositions);
+  expect(positions).toHaveLength(2);
+});
