@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createAppTheme } from "../../../theme";
 import ContributionList from "../ContributionList";
 import EngineNote from "../EngineNote";
+import UsualBasis from "../UsualBasis";
 import QuickPicks from "../QuickPicks";
 import { buildLayout, findNearestDay, toSelection } from "../InterpretChart/layout";
 
@@ -33,8 +34,8 @@ it("바로가기로 가장 비쌌던 날을 고른다", async () => {
 it("관련이 큰 조건부터 보여 준다", () => {
   withTheme(<ContributionList pending={false} contributions={[{ group: "season", effect: 0.01 }, { group: "place", effect: -0.3 }]} />);
   const items = screen.getAllByRole("listitem");
-  expect(items[0]).toHaveTextContent("지역·조합▼ 25.9%");
-  expect(items[1]).toHaveTextContent("시기▲ 1.0%");
+  expect(items[0]).toHaveTextContent("장소▼ 25.9%");
+  expect(items[1]).toHaveTextContent("날짜▲ 1.0%");
 });
 
 it("CPU 로 계산한 기기에는 비교 버튼을 보이지 않는다", () => {
@@ -42,4 +43,12 @@ it("CPU 로 계산한 기기에는 비교 버튼을 보이지 않는다", () => 
   withTheme(<EngineNote sampleCount={1024} run={run} measureCpu={async () => null} />);
   expect(screen.getByText(/CPU에서.*1,024번 계산 · 12ms/)).toBeInTheDocument();
   expect(screen.queryByRole("button")).toBeNull();
+});
+
+it("자세한 계산은 눌러야 펼쳐진다", async () => {
+  withTheme(<UsualBasis usualPrice="142만원" items={[{ label: "장소", value: "양양" }]} detail={<p>막대</p>} />);
+  expect(screen.getByRole("heading", { name: "142만원은 어떻게 나왔나" })).toBeInTheDocument();
+  expect(screen.queryByText("막대")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "계산 자세히 보기" }));
+  expect(screen.getByText("막대")).toBeInTheDocument();
 });

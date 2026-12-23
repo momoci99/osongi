@@ -25,7 +25,7 @@ const EngineNote = ({ sampleCount, run, measureCpu }: EngineNoteProps) => {
   return (
     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1.5, minHeight: 36, fontSize: "0.8125rem", color: "text.secondary" }}>
       <span>
-        {`이 기기의 ${isGpu ? "GPU(WebGPU)" : "CPU"}에서 조건을 바꿔 가며 ${sampleCount.toLocaleString("ko-KR")}번 계산 · ${formatMs(run.elapsedMs)}`}
+        {`이 기기의 ${isGpu ? "GPU(WebGPU)" : "CPU"}에서 값을 바꿔 가며 ${sampleCount.toLocaleString("ko-KR")}번 계산 · ${formatMs(run.elapsedMs)}`}
         {cpuMs === null ? "" : ` · CPU로는 ${formatMs(cpuMs)}`}
       </span>
       {isGpu && cpuMs === null ? (

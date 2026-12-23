@@ -44,6 +44,9 @@ export const pickSpread = (manifest: ModelManifest, scope: Scope, tradingDays: n
   return manifest.spread[`${place}.${span}` as SpreadKey];
 };
 
+/** 통상 범위의 폭을 퍼센트 하나로 줄인다. 위아래가 다르면 넓은 쪽을 쓴다 */
+export const toBandPercent = ([low, high]: [number, number]): number => Math.round(Math.max(1 - low, high - 1) * 100);
+
 /** 시즌의 하루하루를 실제 가격과 통상 가격으로 묶는다 */
 export const buildSeasonDays = (
   trades: ConditionedTrade[],
@@ -72,7 +75,7 @@ export const buildSeasonDays = (
     });
 };
 
-/** 흔치 않은 날이 너무 많아 통상 가격을 믿기 어려운 시즌인지 */
+/** 크게 차이 난 날이 너무 많아 통상 가격을 믿기 어려운 시즌인지 */
 export const isPoorFit = (days: SeasonDay[]): boolean =>
   days.length >= REPORT_RULES.POOR_FIT_MIN_DAYS &&
   days.filter(({ unusual }) => unusual).length / days.length > REPORT_RULES.POOR_FIT_SHARE;

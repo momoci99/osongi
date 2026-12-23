@@ -6,7 +6,8 @@ test("차트에서 기간을 고르면 해석이 바뀌고 주소에 남는다",
   await waitForDataReady(page);
   const report = page.getByRole("region", { name: "해석" });
   await expect(report).toContainText("2024년 9월 30일 · 양양 1등품");
-  await expect(report.getByRole("listitem")).toHaveCount(5);
+  await expect(report.getByRole("heading", { level: 2 })).toHaveText("142만원쯤이 보통인데, 160만원에 거래됐습니다");
+  await expect(report.getByRole("listitem")).toHaveCount(0);
 
   const chart = page.getByRole("group", { name: /가격과 물량 차트/ });
   /** 차트 폭을 재기 전에는 크기가 0 이라 끌 자리를 알 수 없다 */
@@ -21,6 +22,9 @@ test("차트에서 기간을 고르면 해석이 바뀌고 주소에 남는다",
 
   await chart.press("ArrowRight");
   await expect(report).toContainText("직전 거래일과 비교");
+
+  await report.getByRole("button", { name: "계산 자세히 보기" }).click();
+  await expect(report.getByRole("listitem")).toHaveCount(5);
 });
 
 test("거래가 없는 조합과 등급은 안내를 보여 준다", async ({ page }) => {

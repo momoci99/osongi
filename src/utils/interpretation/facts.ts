@@ -2,7 +2,7 @@ import { median } from "d3";
 import { REPORT_RULES } from "../../const/Interpretation";
 import { addDays } from "../analysisQuery/rows";
 import type { GradeRow } from "../analysisQuery/types";
-import { isInScope, selectDays, totalPrice } from "./season";
+import { isInScope, selectDays, toBandPercent, totalPrice } from "./season";
 import type { DateSelection, Scope, SeasonDay } from "./season";
 
 export type UsualFact = { price: number; ratio: number; low: number; high: number; verdict: "above" | "below" | "within" };
@@ -20,6 +20,8 @@ export type InterpretationFacts = {
   price: number;
   quantity: number;
   usual: UsualFact;
+  /** 열 번 중 여덟 번이 들어온 차이의 폭 (%) */
+  bandPercent: number;
   normal: NormalFact | null;
   previous: PreviousFact | null;
   trend: TrendFact | null;
@@ -117,6 +119,7 @@ export const collectFacts = ({ gradeRows, days, year, scope, selection, spread }
     price,
     quantity,
     usual: compareToUsual(picked, price, quantity, spread),
+    bandPercent: toBandPercent(spread),
     normal: compareToNormal(scopeRows, year, selection, price),
     previous: isDay ? comparePrevious(days, picked[0]) : null,
     trend: isDay ? null : describeTrend(picked),

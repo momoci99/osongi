@@ -12,7 +12,7 @@ const QuickPicks = ({ days, selection, onSelect }: QuickPicksProps) => {
   const picks = [
     { label: "가장 비쌌던 날", range: oneDay(notable.highest) },
     { label: "가장 크게 움직인 날", range: oneDay(notable.movedMost) },
-    { label: "통상과 가장 달랐던 날", range: oneDay(notable.mostUnusual) },
+    { label: "보통과 가장 달랐던 날", range: oneDay(notable.mostUnusual) },
     { label: "시즌 전체", range: { start: days[0].date, end: days[days.length - 1].date } },
   ];
   return (

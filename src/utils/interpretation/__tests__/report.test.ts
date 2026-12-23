@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { GradeRow } from "../../analysisQuery/types";
+import { attachConditions } from "../conditions";
 import { collectFacts, findNotableDays } from "../facts";
 import { isPoorFit } from "../season";
 import type { SeasonDay } from "../season";
+import { describeUsualBasis } from "../usualBasis";
 import { writeReport } from "../writeReport";
 
 const trade = (date: string, union: string, unitPrice: number, quantity = 20): GradeRow => ({
@@ -27,9 +29,10 @@ describe("하루 해석", () => {
   const facts = collectFacts({ ...base, selection: { start: "2024-09-28", end: "2024-09-28" } })!;
   const report = writeReport(facts, true);
 
-  it("통상 범위를 벗어나면 제목에서 알린다", () => {
+  it("보통 가격과 실제 가격을 제목에 적고 얼마나 드문지 알린다", () => {
     expect(facts.usual.verdict).toBe("above");
-    expect(report.headline).toBe("조건을 감안해도 통상보다 30% 비쌉니다");
+    expect(report.headline).toBe("30만원쯤이 보통인데, 39만원에 거래됐습니다");
+    expect(report.gap).toBe("9만원(30%) 비쌌습니다. 이만큼 비싼 날은 열 번 중 한 번이 안 됩니다.");
   });
   it("직전 거래일의 가격과 물량을 견준다", () => {
     expect(textOf(report, "previous")).toBe("직전 거래일인 9월 27일과 견주면 가격은 30% 올랐고, 물량은 50% 줄었습니다.");
@@ -39,31 +42,53 @@ describe("하루 해석", () => {
   });
   it("자기 조합을 빼고 다른 조합의 방향을 센다", () => {
     expect(facts.breadth).toEqual({ total: 2, up: 2, down: 0 });
-    expect(textOf(report, "breadth")).toBe("직전 거래와 비교되는 다른 조합 2곳 가운데 2곳이 올랐습니다. 이 조합도 같은 방향이었습니다.");
+    expect(textOf(report, "breadth")).toBe("직전 거래와 비교되는 전국의 다른 조합 2곳 가운데 2곳이 올랐습니다. 이 조합도 같은 방향이었습니다.");
   });
   it("원인을 단정하지 않는다", () => {
     for (const { text } of report.findings) expect(text).not.toMatch(/때문|덕분|줄어서|늘어서/);
   });
 });
 
-describe("제목", () => {
+describe("보통 가격과의 차이", () => {
   const facts = collectFacts({ ...base, spread: [0.5, 1.5], selection: { start: "2024-09-28", end: "2024-09-28" } })!;
-  it("통상 범위 안이어도 예년과 크게 다르면 함께 적는다", () => {
-    expect(writeReport(facts, true).headline).toBe("예년보다 95% 비싸지만, 조건을 감안하면 흔히 나오는 가격입니다");
-    const tripled = { ...facts, normal: { price: 130_000, ratio: 3, seasons: 3 } };
-    expect(writeReport(tripled, true).headline).toContain("예년의 3.0배지만");
-    expect(textOf(writeReport(tripled, true), "normal")).toContain("실제 가격은 이 가격의 3.0배였습니다.");
+  it("범위 안이면 흔한 차이라고 적고 폭을 숫자로 알린다", () => {
+    expect(writeReport(facts, true).gap).toBe("9만원(30%) 비쌌습니다. 이 정도 차이는 흔합니다. 열 번 중 여덟 번은 50% 안쪽에서 오르내립니다.");
   });
-  it("통상 가격이 맞지 않는 시즌에는 예년과의 비교만 적는다", () => {
-    expect(writeReport(facts, true, false).headline).toBe("예년보다 95% 비쌉니다");
-    expect(writeReport({ ...facts, normal: null }, true, false).headline).toBe("평소와 견주기 어려운 시즌입니다");
+  it("거의 같으면 한 금액만 적는다", () => {
+    const same = writeReport({ ...facts, price: 303_000, usual: { ...facts.usual, ratio: 1.01 } }, true);
+    expect(same.headline).toBe("보통 가격인 30만원쯤에 거래됐습니다");
+    expect(same.gap).toContain("거의 같습니다");
   });
-  it("예년과 비슷하면 짧게 적는다", () => {
-    expect(writeReport({ ...facts, normal: null }, true).headline).toBe("조건을 감안하면 흔히 나오는 가격입니다");
+  it("10만원보다 싼 등급은 천원까지 남긴다", () => {
+    const cheap = { ...facts, price: 58_000, usual: { ...facts.usual, price: 64_200, ratio: 0.9, verdict: "within" as const } };
+    expect(writeReport(cheap, true).headline).toBe("6.4만원쯤이 보통인데, 5.8만원에 거래됐습니다");
+    expect(writeReport(cheap, true).gap).toContain("0.6만원(10%) 쌌습니다.");
   });
 });
 
-it("흔치 않은 날이 많은 시즌을 가려낸다", () => {
+describe("계산에 넣은 값", () => {
+  const trades = attachConditions(rows);
+  const pick = (from: string, to: string, union?: string) =>
+    trades.filter(({ row }) => row.date >= from && row.date <= to && (!union || row.union === union));
+  it("하루는 날짜, 장소, 물량, 직전 시세를 그대로 적는다", () => {
+    const selection = { start: "2024-09-28", end: "2024-09-28" };
+    expect(describeUsualBasis(pick("2024-09-28", "2024-09-28", "양양"), base.scope, selection).map(({ value }) => value)).toEqual([
+      "9월 28일", "양양", "20kg, 전국 물량은 직전 거래일보다 25% 줄어듦", "30만원",
+    ]);
+  });
+  it("전국 구간은 조합 수와 거래일 수를 적는다", () => {
+    const selection = { start: "2024-09-27", end: "2024-09-28" };
+    const values = describeUsualBasis(pick("2024-09-27", "2024-09-28"), { region: null, union: null }, selection).map(({ value }) => value);
+    expect(values[0]).toBe("9월 27일 ~ 9월 28일, 거래일 2일을 하루씩");
+    expect(values[1]).toBe("전국에서 거래한 조합 3곳을 따로 계산해 평균");
+  });
+  it("시즌 첫날은 직전 시세가 없다고 적는다", () => {
+    const selection = { start: "2024-09-27", end: "2024-09-27" };
+    expect(describeUsualBasis(pick("2024-09-27", "2024-09-27"), base.scope, selection)[3].value).toContain("시즌 첫 거래일");
+  });
+});
+
+it("크게 차이 난 날이 많은 시즌을 가려낸다", () => {
   const season = (unusualDays: number) => Array.from({ length: 10 }, (_, i) => ({ ...days[0], unusual: i < unusualDays }));
   expect(isPoorFit(season(5))).toBe(true);
   expect(isPoorFit(season(2))).toBe(false);
@@ -88,10 +113,10 @@ it("물량이 적으면 주의를 붙인다", () => {
   expect(writeReport({ ...facts, quantity: 3 }, true).caution).toContain("3.0kg");
 });
 
-it("통상 가격의 몇 배면 입력 오류 가능성을 알린다", () => {
+it("보통 가격의 몇 배면 입력 오류 가능성을 알린다", () => {
   const facts = collectFacts({ ...base, selection: { start: "2024-09-28", end: "2024-09-28" } })!;
   const report = writeReport({ ...facts, usual: { ...facts.usual, ratio: 6 } }, true);
-  expect(report.headline).toBe("조건을 감안해도 통상의 6.0배입니다");
+  expect(report.gap).toContain("보통 가격의 6.0배");
   expect(report.caution).toContain("입력 오류");
 });
 

@@ -13,7 +13,7 @@ import { GradeKeyToKorean } from "../const/Common";
 import { INTERPRET_CHART } from "../const/Interpretation";
 import { PAGE_META } from "../const/Seo";
 import { findNotableDays } from "../utils/interpretation/facts";
-import { selectDays } from "../utils/interpretation/season";
+import { pickSpread, selectDays, toBandPercent } from "../utils/interpretation/season";
 import type { ConditionedTrade } from "../utils/interpretation/types";
 
 const LoadingSkeleton = () => <Skeleton variant="rounded" height={INTERPRET_CHART.HEIGHT.DESKTOP} />;
@@ -40,7 +40,7 @@ const InterpretationContent = ({ trades }: { trades: ConditionedTrade[] }) => {
       {season && !shown ? <EmptyState message="이 시즌에는 거래 기록이 없습니다" subMessage="다른 조합이나 등급을 골라 보세요" /> : null}
       {season && shown ? (
         <Stack gap={3} aria-busy={pending} sx={{ opacity: pending ? 0.5 : 1, transition: "opacity 120ms" }}>
-          <InterpretChart days={days} selection={shown} onSelect={setSelection} />
+          <InterpretChart days={days} bandPercent={toBandPercent(pickSpread(season.model.manifest, season.target.scope, 1))} selection={shown} onSelect={setSelection} />
           <QuickPicks days={days} selection={shown} onSelect={setSelection} />
           <Box sx={{ pt: 3, borderTop: "1px solid", borderColor: "surface.border" }}>
             <InterpretReport season={season} selection={shown} scopeLabel={scopeLabel} />

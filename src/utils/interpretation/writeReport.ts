@@ -1,16 +1,15 @@
 import { REPORT_RULES } from "../../const/Interpretation";
 import formatWon from "../formatWon";
+import { approximateWon } from "./approximateWon";
 import koreanDate from "../koreanDate";
-import type { BreadthFact, InterpretationFacts, NormalFact, PreviousFact, TrendFact, UsualFact } from "./facts";
+import type { BreadthFact, InterpretationFacts, PreviousFact, TrendFact, UsualFact } from "./facts";
 
 export type Finding = { id: string; title: string; text: string };
-export type Report = { headline: string; findings: Finding[]; caution: string | null };
+export type Report = { headline: string; gap: string; findings: Finding[]; caution: string | null };
 
 const PERCENT = 100;
 /** 다른 조합이 "대체로 같이" 움직였다고 볼 비율 */
 const MAJORITY = 0.6;
-/** 제목에 적을 만큼 예년과 다른 정도 */
-const NOTABLE_CHANGE = 0.2;
 
 const percentOf = (ratio: number): string => `${Math.max(1, Math.round(Math.abs(ratio - 1) * PERCENT))}%`;
 const isFlat = (ratio: number): boolean => Math.abs(ratio - 1) < REPORT_RULES.FLAT_CHANGE;
@@ -31,30 +30,25 @@ const compareActual = (ratio: number): string => {
   return `실제 가격은 이보다 ${percentOf(ratio)} ${ratio > 1 ? "비쌌습니다" : "쌌습니다"}.`;
 };
 
-/** 통상 가격이 잘 맞지 않는 시즌에는 예년과의 비교만 제목에 쓴다 */
-const writeNormalHeadline = (normal: NormalFact | null): string => {
-  if (!normal) return "평소와 견주기 어려운 시즌입니다";
-  if (isFlat(normal.ratio)) return "예년과 비슷한 가격입니다";
-  if (normal.ratio >= REPORT_RULES.MULTIPLE_FROM) return `예년의 ${normal.ratio.toFixed(1)}배입니다`;
-  return `예년보다 ${percentOf(normal.ratio)} ${normal.ratio > 1 ? "비쌉니다" : "쌉니다"}`;
+/** 보통 가격과 실제 가격을 금액으로 바로 적는다 */
+const writeHeadline = ({ price: usual, ratio }: UsualFact, price: number, isDay: boolean): string => {
+  const expected = approximateWon(usual).text;
+  const actual = approximateWon(price).text;
+  if (isFlat(ratio) || expected === actual) return `보통 가격인 ${expected}쯤에 거래됐습니다`;
+  return `${expected}쯤이 보통인데, ${isDay ? "" : "평균 "}${actual}에 거래됐습니다`;
 };
 
-/** 통상 범위 안이어도 예년과 크게 다르면 그 사실을 먼저 적는다 */
-const writeHeadline = ({ ratio, verdict }: UsualFact, normal: NormalFact | null, trustUsual: boolean): string => {
-  if (!trustUsual) return writeNormalHeadline(normal);
-  if (ratio >= REPORT_RULES.MULTIPLE_FROM) return `조건을 감안해도 통상의 ${ratio.toFixed(1)}배입니다`;
-  if (verdict !== "within") return `조건을 감안해도 통상보다 ${percentOf(ratio)} ${verdict === "above" ? "비쌉니다" : "쌉니다"}`;
-  const usual = "조건을 감안하면 흔히 나오는 가격입니다";
-  if (!normal || Math.abs(normal.ratio - 1) < NOTABLE_CHANGE) return usual;
-  const compared = normal.ratio >= REPORT_RULES.MULTIPLE_FROM
-    ? `예년의 ${normal.ratio.toFixed(1)}배지만`
-    : `예년보다 ${percentOf(normal.ratio)} ${normal.ratio > 1 ? "비싸지만" : "싸지만"}`;
-  return `${compared}, ${usual}`;
-};
-
-const writeUsual = ({ price, ratio, low, high, verdict }: UsualFact): string => {
-  const range = `흔히 나오는 범위(${formatWon(low)}~${formatWon(high)}원)`;
-  return `시기, 지역, 물량, 직전 시세가 이 정도면 보통 1kg에 ${formatWon(price)}원입니다. ${compareActual(ratio)} ${range}${verdict === "within" ? " 안입니다." : "를 벗어났습니다."}`;
+/** 차이가 얼마이고 얼마나 드문지. 통상 범위는 열 번 중 여덟 번이 들어온 폭이라 한쪽 바깥은 열 번 중 한 번이다 */
+const writeGap = ({ price: usual, ratio, verdict }: UsualFact, price: number, bandPercent: number, isDay: boolean): string => {
+  const common = `열 번 중 여덟 번은 ${bandPercent}% 안쪽에서 오르내립니다.`;
+  if (isFlat(ratio)) return `보통 가격과 거의 같습니다. ${common}`;
+  /** 제목의 두 금액을 빼면 그대로 나오도록 어림값끼리 뺀다 */
+  const gap = Math.abs(approximateWon(price).value - approximateWon(usual).value);
+  const word = ratio > 1 ? "비쌌습니다" : "쌌습니다";
+  const size = ratio >= REPORT_RULES.MULTIPLE_FROM ? `보통 가격의 ${ratio.toFixed(1)}배` : percentOf(ratio);
+  const amount = `${Number(gap.toFixed(1)).toLocaleString("ko-KR")}만원(${size}) ${word}.`;
+  if (verdict === "within") return `${amount} 이 정도 차이는 흔합니다. ${common}`;
+  return `${amount} 이만큼 ${verdict === "above" ? "비싼" : "싼"} ${isDay ? "날은" : "기간은"} 열 번 중 한 번이 안 됩니다.`;
 };
 
 const writePrevious = ({ date, priceRatio, quantityRatio }: PreviousFact): string => {
@@ -71,7 +65,7 @@ const writeTrend = ({ first, last, highest, lowest }: TrendFact): string => {
 const writeBreadth = ({ total, up, down }: BreadthFact, own: PreviousFact | null, isUnion: boolean): string => {
   const flat = total - up - down;
   const counts = [up ? `${up}곳이 올랐고` : "", down ? `${down}곳이 내렸고` : "", flat ? `${flat}곳은 비슷했고` : ""].filter(Boolean);
-  const text = `직전 거래와 비교되는 ${isUnion ? "다른 " : ""}조합 ${total}곳 가운데 ${counts.join(", ")}`.replace(/(았|었|렸|랐|했)고$/, "$1습니다.");
+  const text = `직전 거래와 비교되는 전국의 ${isUnion ? "다른 " : ""}조합 ${total}곳 가운데 ${counts.join(", ")}`.replace(/(았|었|렸|랐|했)고$/, "$1습니다.");
   if (!isUnion || !own || isFlat(own.priceRatio)) return text;
   const sameWay = (own.priceRatio > 1 ? up : down) / total;
   if (sameWay >= MAJORITY) return `${text} 이 조합도 같은 방향이었습니다.`;
@@ -80,15 +74,16 @@ const writeBreadth = ({ total, up, down }: BreadthFact, own: PreviousFact | null
 
 /** 숫자를 그대로 믿기 전에 알아야 할 점 */
 const writeCaution = ({ usual, quantity }: InterpretationFacts): string | null => {
-  if (usual.ratio >= REPORT_RULES.SUSPICIOUS_MULTIPLE) return "통상 가격과 차이가 너무 커서 원자료의 입력 오류일 수도 있습니다.";
+  if (usual.ratio >= REPORT_RULES.SUSPICIOUS_MULTIPLE) return "보통 가격과 차이가 너무 커서 원자료의 입력 오류일 수도 있습니다.";
   if (quantity >= REPORT_RULES.LOW_QUANTITY_KG) return null;
   return `거래된 물량이 ${quantity.toFixed(1)}kg뿐이라 평소와의 차이를 크게 받아들이지 않는 편이 좋습니다.`;
 };
 
 /** 계산한 사실을 정해진 문장에 넣는다. 원인을 단정하는 표현은 쓰지 않는다 */
-export const writeReport = (facts: InterpretationFacts, isUnion: boolean, trustUsual = true): Report => {
-  const { usual, normal, previous, trend, breadth, national } = facts;
-  const findings: Finding[] = [{ id: "usual", title: "통상 가격과 비교", text: writeUsual(usual) }];
+export const writeReport = (facts: InterpretationFacts, isUnion: boolean): Report => {
+  const { usual, normal, previous, trend, breadth, national, price, tradingDays } = facts;
+  const isDay = tradingDays === 1;
+  const findings: Finding[] = [];
   if (previous) findings.push({ id: "previous", title: "직전 거래일과 비교", text: writePrevious(previous) });
   if (trend) findings.push({ id: "trend", title: "기간 안의 흐름", text: writeTrend(trend) });
   if (normal) {
@@ -107,7 +102,8 @@ export const writeReport = (facts: InterpretationFacts, isUnion: boolean, trustU
     });
   }
   return {
-    headline: writeHeadline(usual, normal, trustUsual),
+    headline: writeHeadline(usual, price, isDay),
+    gap: writeGap(usual, price, facts.bandPercent, isDay),
     findings,
     caution: writeCaution(facts),
   };

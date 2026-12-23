@@ -12,6 +12,8 @@ import useDrawInterpretChart from "./useDrawInterpretChart";
 
 type InterpretChartProps = {
   days: SeasonDay[];
+  /** 큰 점으로 표시하는 차이의 기준 (%) */
+  bandPercent: number;
   selection: DateSelection;
   onSelect: (selection: DateSelection) => void;
 };
@@ -21,7 +23,7 @@ type Drag = { from: number; to: number };
 const KEY_STEP: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
 /** 하루를 누르거나 끌어서 구간을 고르는 가격·물량 차트 */
-const InterpretChart = ({ days, selection, onSelect }: InterpretChartProps) => {
+const InterpretChart = ({ days, bandPercent, selection, onSelect }: InterpretChartProps) => {
   const { containerRef, width } = useContainerWidth();
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -70,12 +72,12 @@ const InterpretChart = ({ days, selection, onSelect }: InterpretChartProps) => {
   return (
     <Box>
       <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", columnGap: 3, rowGap: 0.5, mb: 1 }}>
-        <ChartLegend />
+        <ChartLegend bandPercent={bandPercent} />
         <Box sx={{ minHeight: "1.4em", fontSize: "0.8125rem", color: "text.secondary" }}>
           {readout ? (
             <>
               <Box component="strong" sx={{ color: "text.primary" }}>{koreanDate(readout.date)}</Box>
-              {` 실제 ${formatWon(readout.price)}원 · 통상 ${formatWon(readout.usualPrice)}원 · ${formatWon(readout.quantity)}kg`}
+              {` 실제 ${formatWon(readout.price)}원 · 보통 ${formatWon(readout.usualPrice)}원 · ${formatWon(readout.quantity)}kg`}
             </>
           ) : (
             "하루를 누르거나, 끌어서 기간을 고르세요"
