@@ -57,10 +57,9 @@ const InterpretationLoader = () => {
   return trades ? <InterpretationContent trades={trades} /> : <LoadingSkeleton />;
 };
 
-/** 차트 해석 실험 페이지. 메뉴에는 없고 주소로만 들어온다 */
-const InterpretationLab = () => {
-  /** 실험 중에는 검색에 따로 잡히지 않도록 대표 주소를 분석 페이지로 둔다 */
-  usePageMeta(PAGE_META.dataAnalysis);
+/** 시세 해석 페이지 */
+const Interpretation = () => {
+  usePageMeta(PAGE_META.interpret);
   return (
     <DataInitializer>
       <PageFrame>
@@ -78,4 +77,4 @@ const InterpretationLab = () => {
   );
 };
 
-export default InterpretationLab;
+export default Interpretation;

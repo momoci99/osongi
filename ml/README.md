@@ -1,6 +1,6 @@
 # 통상 가격 모델 학습
 
-차트 해석 화면(`/data-analysis/interpret`)이 쓰는 작은 신경망을 만든다.
+차트 해석 화면(`/interpret`)이 쓰는 작은 신경망을 만든다.
 설계와 판정 기록: [`docs/planning/chart-interpretation-model-2026-12.md`](../docs/planning/chart-interpretation-model-2026-12.md)
 
 ```bash

@@ -27,6 +27,12 @@ export const PAGE_META = {
       "2013년부터의 송이버섯 공판 데이터를 기간·지역·조합·등급으로 필터링해 분석합니다. 가중 평균 단가, 등급 분포, 지역 비교, 전년 대비 추이를 확인할 수 있습니다.",
     path: "/data-analysis",
   },
+  interpret: {
+    title: "송이 시세 해석 | 오송이",
+    description:
+      "송이버섯 공판 가격 차트에서 하루나 기간을 고르면, 직전 시세와 예년, 다른 조합과 견주어 그날 가격이 얼마나 비싸거나 쌌는지 풀어 드립니다.",
+    path: "/interpret",
+  },
   regionIndex: {
     title: "지역별 송이버섯 공판 시세 | 오송이",
     description:

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { waitForDataReady } from "./helpers";
 
 test("차트에서 기간을 고르면 해석이 바뀌고 주소에 남는다", async ({ page }) => {
-  await page.goto("/data-analysis/interpret?year=2024&region=강원&union=양양");
+  await page.goto("/interpret?year=2024&region=강원&union=양양");
   await waitForDataReady(page);
   const report = page.getByRole("region", { name: "해석" });
   await expect(report).toContainText("2024년 9월 30일 · 양양 1등품");
@@ -28,13 +28,13 @@ test("차트에서 기간을 고르면 해석이 바뀌고 주소에 남는다",
 });
 
 test("거래가 없는 조합과 등급은 안내를 보여 준다", async ({ page }) => {
-  await page.goto("/data-analysis/interpret?year=2013&region=경남&union=거창&grade=mixedGrade");
+  await page.goto("/interpret?year=2013&region=경남&union=거창&grade=mixedGrade");
   await waitForDataReady(page);
   await expect(page.getByText("이 시즌에는 거래 기록이 없습니다")).toBeVisible();
 });
 
 test("다른 날을 눌러도 이전 선택이 다시 보이지 않는다", async ({ page }) => {
-  await page.goto("/data-analysis/interpret?year=2024&region=강원&union=양양");
+  await page.goto("/interpret?year=2024&region=강원&union=양양");
   await waitForDataReady(page);
   const chart = page.getByRole("group", { name: /가격과 물량 차트/ });
   await expect(chart.locator("circle").first()).toBeVisible();

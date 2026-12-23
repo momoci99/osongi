@@ -14,14 +14,14 @@ import AppFooter from "./components/common/AppFooter";
 import { useSettingsStore } from "./stores/useSettingsStore";
 
 /**
- * 전체 데이터셋(IndexedDB)이 필요한 화면은 분석 페이지뿐이다.
+ * 전체 데이터셋(IndexedDB)이 필요한 화면은 분석과 해석 페이지뿐이다.
  * 로더까지 함께 분리해, 시세만 보러 온 사용자는 13MB 데이터셋도 분석 코드도 받지 않는다.
  *
  * 지역 페이지는 분리하지 않는다. 프리렌더된 본문이 로딩 화면으로 바뀌며 깜빡이기 때문이다.
  */
 const DataAnalysisRoute = lazy(() => import("./pages/DataAnalysisRoute"));
-/** 차트 해석 실험. 메뉴에는 없고 주소로만 들어온다 */
-const InterpretationLab = lazy(() => import("./pages/InterpretationLab"));
+/** 고른 날의 시세를 풀어 주는 화면. 분석 페이지처럼 전체 데이터셋이 필요하다 */
+const Interpretation = lazy(() => import("./pages/Interpretation"));
 
 const App = () => {
   const themeMode = useSettingsStore((s) => s.themeMode);
@@ -50,10 +50,10 @@ const App = () => {
             }
           />
           <Route
-            path="data-analysis/interpret"
+            path="interpret"
             element={
               <Suspense fallback={<RouteFallback />}>
-                <InterpretationLab />
+                <Interpretation />
               </Suspense>
             }
           />
