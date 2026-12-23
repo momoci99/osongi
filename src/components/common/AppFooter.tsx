@@ -158,6 +158,15 @@ const AppFooter = () => {
                 문의 · 중단 요청 {CONTACT_EMAIL}
               </Link>
               <Link
+                component={RouterLink}
+                to="/learn"
+                underline="hover"
+                variant="caption"
+                sx={{ color: "text.secondary" }}
+              >
+                신경망 배우기
+              </Link>
+              <Link
                 href={GITHUB_REPO_URL}
                 target="_blank"
                 rel="noopener noreferrer"
