@@ -15,6 +15,7 @@ export default [
       "coverage/**",
       "playwright-report/**",
       "docs/**", // 디자인 시안용 일회성 스크립트
+      "**/.venv/**", // Python 가상환경
     ],
   },
 
